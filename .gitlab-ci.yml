@@ -1,0 +1,22 @@
+image: oven/bun:1
+
+pages:
+  stage: deploy
+  cache:
+    key:
+      files:
+        - TrisTik/bun.lock
+      prefix: bun
+    paths:
+      - TrisTik/node_modules/
+  script:
+    - cd TrisTik
+    - bun install --frozen-lockfile
+    - bun run build
+    - mkdir -p ../public
+    - cp -a dist/. ../public/
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
