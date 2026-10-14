@@ -5,7 +5,7 @@ const POLICE_SYSTEME = 'system-ui, sans-serif';
 
 export const stylePage: CSSProperties = {
   minHeight: '100vh',
-  background: COULEURS.fondBlanc,
+  background: COULEURS.fondDeLaPage,
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
@@ -13,7 +13,7 @@ export const stylePage: CSSProperties = {
   padding: '24px 16px',
   boxSizing: 'border-box',
   fontFamily: POLICE_SYSTEME,
-  color: COULEURS.texteMisEnEvidence,
+  color: COULEURS.texteClair,
 };
 
 export const styleTitre: CSSProperties = { margin: 0, fontSize: 24, fontWeight: 600 };
@@ -21,7 +21,7 @@ export const styleTitre: CSSProperties = { margin: 0, fontSize: 24, fontWeight: 
 export const styleTexteAide: CSSProperties = {
   margin: 0,
   fontSize: 13,
-  color: COULEURS.texteDiscret,
+  color: COULEURS.texteAttenue,
 };
 
 export const styleConteneurGrille = (glisseEnCours: boolean): CSSProperties => ({
@@ -151,5 +151,5 @@ export const styleInfoCaseSurvolee = (uneCaseEstSurvolee: boolean): CSSPropertie
   fontWeight: 500,
   height: 20,
   whiteSpace: 'pre',
-  color: uneCaseEstSurvolee ? COULEURS.texteMisEnEvidence : COULEURS.texteDiscret,
+  color: uneCaseEstSurvolee ? COULEURS.texteClair : COULEURS.texteAttenue,
 });

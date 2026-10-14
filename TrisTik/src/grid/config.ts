@@ -9,11 +9,17 @@ export const LARGEUR_MINIMALE_LIBELLE_COLONNE_EN_PIXELS = 44; // les lettres son
 export const LARGEUR_MINIMALE_LIBELLE_LIGNE_EN_PIXELS = 30;
 
 export const COULEURS = {
+  // page (thème sombre)
+  fondDeLaPage: '#172824',
+  texteClair: '#eef3dc',
+  texteAttenue: '#a9b8ae',
+
+  // grille (fond blanc)
   fondBlanc: '#ffffff',
-  traitDeGrille: '#ebebeb',
-  bordDuConteneur: '#e2e2e2',
-  texteDiscret: '#9a9a9a',
-  texteMisEnEvidence: '#222222',
-  remplissageCaseSurvolee: 'rgba(0, 0, 0, 0.04)',
-  contourCaseSurvolee: '#bdbdbd',
+  traitDeGrille: '#e3e7e4',
+  bordDuConteneur: '#40584d',
+  texteDiscret: '#6b7f75',
+  texteMisEnEvidence: '#1f342e',
+  remplissageCaseSurvolee: 'rgba(31, 52, 46, 0.12)',
+  contourCaseSurvolee: '#dc8059',
 };
