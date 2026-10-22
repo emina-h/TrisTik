@@ -4,14 +4,16 @@ import { COULEURS, MARGE_LIBELLES_EN_PIXELS } from './config.ts';
 const POLICE_SYSTEME = 'system-ui, sans-serif';
 
 export const stylePage: CSSProperties = {
-  minHeight: '100vh',
+  height: "100vh",
+  width: "100%",
+  overflow: "hidden",
   background: COULEURS.fondDeLaPage,
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
+  display: "flex",
+  flexDirection: "column",
+  alignItems: "center",
   gap: 16,
-  padding: '24px 16px',
-  boxSizing: 'border-box',
+  padding: "16px",
+  boxSizing: "border-box",
   fontFamily: POLICE_SYSTEME,
   color: COULEURS.texteClair,
 };
@@ -24,17 +26,21 @@ export const styleTexteAide: CSSProperties = {
   color: COULEURS.texteAttenue,
 };
 
-export const styleConteneurGrille = (glisseEnCours: boolean): CSSProperties => ({
-  position: 'relative',
-  width: 'min(96vw, 1400px)',
-  height: 'min(68vh, 640px)',
+export const styleConteneurGrille = (
+  glisseEnCours: boolean,
+): CSSProperties => ({
+  position: "relative",
+  width: "100%",
+  height: "100%",
+  minWidth: 0,
+  minHeight: 0,
   background: COULEURS.fondBlanc,
   border: `1px solid ${COULEURS.bordDuConteneur}`,
   borderRadius: 8,
-  overflow: 'hidden',
-  touchAction: 'none',
-  userSelect: 'none',
-  cursor: glisseEnCours ? 'grabbing' : 'pointer',
+  overflow: "hidden",
+  touchAction: "none",
+  userSelect: "none",
+  cursor: glisseEnCours ? "grabbing" : "pointer",
 });
 
 // zone des cases : fournit la taille d'une case à tous ses descendants via une variable CSS
