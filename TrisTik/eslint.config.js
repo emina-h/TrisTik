@@ -7,7 +7,7 @@ import tseslint from "typescript-eslint";
 import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig([
-  globalIgnores(["dist"]),
+  globalIgnores(["dist", ".bun-cache"]),
   {
     files: ["**/*.{js,jsx}"],
     extends: [js.configs.recommended],
