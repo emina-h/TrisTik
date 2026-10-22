@@ -1,23 +1,22 @@
-image: node:lts
+image: oven/bun:1
 
 pages:
   stage: deploy
   cache:
     key:
       files:
-        - package-lock.json
-      prefix: npm
+        - TrisTik/bun.lock
+      prefix: bun
     paths:
-      - node_modules/
+      - TrisTik/node_modules/
   script:
-    - mkdir -p public
-    - cp index.html public/index.html
-    # à remplacer par quelque chose comme :
-    # - npm install
-    # - npm run build
-    # - cp -a dist/. public/
+    - cd TrisTik
+    - bun install --frozen-lockfile
+    - bun run build
+    - mkdir -p ../public
+    - cp -a dist/. ../public/
   artifacts:
     paths:
       - public
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH # à inverser
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
