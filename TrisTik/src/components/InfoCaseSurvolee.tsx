@@ -6,7 +6,7 @@ export default function InfoCaseSurvolee() {
   const { caseSurvolee } = useGrille();
 
   return (
-    <div style={styleInfoCaseSurvolee(Boolean(caseSurvolee))}>
+    <div role="status" aria-live="polite" style={styleInfoCaseSurvolee(Boolean(caseSurvolee))}>
       {caseSurvolee
         ? `Colonne ${nomDeColonne(caseSurvolee.numeroColonne)}  ·  Ligne ${formaterNombreAvecSigneMoins(caseSurvolee.numeroLigne)}`
         : 'Survole une case pour voir sa position'}

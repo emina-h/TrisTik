@@ -28,12 +28,16 @@ Vite indique l’adresse locale à ouvrir dans le navigateur.
 
 À lancer depuis le dossier `TrisTik/` :
 
-| Commande          | Description                                                    |
-| ----------------- | -------------------------------------------------------------- |
-| `bun run dev`     | Démarre le serveur de développement avec rechargement à chaud. |
-| `bun run build`   | Vérifie TypeScript et génère le site dans `dist/`.             |
-| `bun run preview` | Sert localement la dernière version générée.                   |
-| `bun run lint`    | Analyse le code avec ESLint.                                   |
+| Commande               | Description                                                    |
+| ---------------------- | -------------------------------------------------------------- |
+| `bun run dev`          | Démarre le serveur de développement avec rechargement à chaud. |
+| `bun run build`        | Vérifie TypeScript et génère le site dans `dist/`.             |
+| `bun run preview`      | Sert localement la dernière version générée.                   |
+| `bun run lint`         | Analyse le code avec ESLint.                                   |
+| `bun run test`         | Exécute les tests unitaires avec Vitest.                       |
+| `bun run test:browser` | Exécute les tests navigateur avec Playwright.                  |
+
+Pour installer Chromium avant la première exécution des tests navigateur : `bunx playwright install chromium`.
 
 ## Technologies
 
@@ -57,4 +61,4 @@ TrisTik/
 
 ## CI/CD
 
-Le pipeline GitLab exécute le lint sur les branches et déploie le site sur GitLab Pages depuis la branche par défaut.
+Le pipeline GitLab exécute le lint, les tests unitaires et les tests navigateur sur les branches. Le site est déployé sur GitLab Pages depuis la branche par défaut.
