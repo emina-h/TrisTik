@@ -60,13 +60,13 @@ export const COULEURS_TETROMINOS: Record<TypeTetromino, string> = {
 };
 
 export const NOMS_TETROMINOS: Record<TypeTetromino, string> = {
-    I: "I — Barre",
-    O: "O — Carré",
-    T: "T — T",
-    S: "S — S",
-    Z: "Z — Z",
-    J: "J — J",
-    L: "L — L",
+    I: "",
+    O: "",
+    T: "",
+    S: "",
+    Z: "",
+    J: "",
+    L: "",
 };
 
 export const TYPES_TETROMINOS: TypeTetromino[] = [

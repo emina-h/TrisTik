@@ -80,9 +80,12 @@ export default function ApercuPlacement({
                                 ? COULEURS_TETROMINOS[tetromino.type]
                                 : "#ef4444",
                             opacity: 0.5,
-                            border: `2px solid ${valide ? "#ffffff" : "#7f1d1d"
+                            border: `2px solid ${valide ? "#17211d" : "#7f1d1d"
                                 }`,
-                            borderRadius: 3,
+                            borderRadius: 4,
+                            boxShadow: valide
+                                ? "inset 0 0 0 1px rgba(255, 255, 255, 0.25)"
+                                : "none",
                             pointerEvents: "none",
                             zIndex: 3,
                         }}

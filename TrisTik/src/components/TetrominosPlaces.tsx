@@ -1,3 +1,4 @@
+
 import { useGrille } from "../context/useGrille.ts";
 import {
     positionXDuBordGaucheDeColonne,
@@ -21,15 +22,35 @@ export default function TetrominosPlaces({
 
     return (
         <>
-            {tetrominos.map((tetromino) =>
-                tournerFormeAncree(
+            {tetrominos.map((tetromino) => {
+                const forme = tournerFormeAncree(
                     tetromino.type,
                     tetromino.rotation,
-                ).map((cellule, index) => {
+                );
+
+                return forme.map((cellule, index) => {
                     const colonne =
                         tetromino.origine.numeroColonne + cellule.colonne;
                     const ligne =
                         tetromino.origine.numeroLigne + cellule.ligne;
+
+                    const possedeVoisin = (
+                        deltaColonne: number,
+                        deltaLigne: number,
+                    ) =>
+                        forme.some(
+                            (autre) =>
+                                autre.colonne === cellule.colonne + deltaColonne &&
+                                autre.ligne === cellule.ligne + deltaLigne,
+                        );
+
+                    const haut = possedeVoisin(0, -1);
+                    const droite = possedeVoisin(1, 0);
+                    const bas = possedeVoisin(0, 1);
+                    const gauche = possedeVoisin(-1, 0);
+
+                    const bordInterieur = "1px solid rgba(255, 255, 255, 0.45)";
+                    const bordExterieur = "2px solid #17211d";
 
                     return (
                         <div
@@ -51,18 +72,19 @@ export default function TetrominosPlaces({
                                 width: taille,
                                 height: taille,
                                 boxSizing: "border-box",
-                                background: COULEURS_TETROMINOS[
-                                    tetromino.type
-                                ],
-                                border: "2px solid rgba(0, 0, 0, 0.35)",
-                                borderRadius: 3,
+                                background: COULEURS_TETROMINOS[tetromino.type],
+                                borderTop: haut ? bordInterieur : bordExterieur,
+                                borderRight: droite ? bordInterieur : bordExterieur,
+                                borderBottom: bas ? bordInterieur : bordExterieur,
+                                borderLeft: gauche ? bordInterieur : bordExterieur,
+                                borderRadius: 2,
                                 pointerEvents: "none",
                                 zIndex: 2,
                             }}
                         />
                     );
-                }),
-            )}
+                });
+            })}
         </>
     );
 }
