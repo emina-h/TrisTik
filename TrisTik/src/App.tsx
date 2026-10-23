@@ -181,9 +181,9 @@ export default function App() {
       </div>
 
       <p style={styleTexteAide}>
-        Flèches : se déplacer · Shift + ↑ / ↓ : zoomer / dézoomer
-        · Glisser : déplacer · R : horaire · Maj + R : antihoraire
-        · Clic : placer
+        Flèches : se déplacer - Shift + ↑ / ↓ : zoomer / dézoomer
+        - Glisser : déplacer - R : horaire - Maj + R : antihoraire
+        - Clic : placer
       </p>
     </div>
   );

@@ -1,3 +1,4 @@
+
 import ApercuTetromino from "./ApercuTetrominos.tsx";
 import { NOMS_TETROMINOS } from "../tetrominos/config.ts";
 import type { Tetromino } from "../tetrominos/types.ts";
@@ -14,11 +15,13 @@ interface ProprietesPanneau {
 export default function PanneauTetrominos({
     prochains,
     rotation,
-    nombrePlaces,
     onTournerHoraire,
     onTournerAntihoraire,
     onReinitialiser,
 }: ProprietesPanneau) {
+    const tetrominoActuel = prochains[0];
+    const tetrominosSuivants = prochains.slice(1, 3);
+
     return (
         <aside
             style={{
@@ -46,39 +49,83 @@ export default function PanneauTetrominos({
                 </p>
             </div>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                {prochains.map((tetromino, index) => (
-                    <div
-                        key={tetromino.id}
-                        style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 12,
-                            padding: 12,
-                            background: index === 0 ? "#2d493f" : "#192b25",
-                            border: `2px solid ${index === 0 ? "#b4e6c7" : "#40584d"
-                                }`,
-                            borderRadius: 8,
-                            opacity: index === 0 ? 1 : 0.8,
-                        }}
-                    >
-                        <ApercuTetromino
-                            type={tetromino.type}
-                            rotation={index === 0 ? rotation : 0}
-                        />
+            {tetrominoActuel && (
+                <div
+                    style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 12,
+                        padding: 12,
+                        background: "#2d493f",
+                        border: "2px solid #b4e6c7",
+                        borderRadius: 8,
+                    }}
+                >
+                    <ApercuTetromino
+                        type={tetrominoActuel.type}
+                        rotation={rotation}
+                    />
 
-                        <div>
-                            <div style={{ fontWeight: 600, fontSize: 14 }}>
-                                {NOMS_TETROMINOS[tetromino.type]}
-                            </div>
-                            <div style={{ color: "#a9b8ae", fontSize: 12 }}>
-                                {index === 0
-                                    ? "À placer maintenant"
-                                    : `Suivant : ${index + 1}`}
-                            </div>
-                        </div>
+                    <div style={{ fontWeight: 600, fontSize: 14 }}>
+                        {NOMS_TETROMINOS[tetrominoActuel.type]}
                     </div>
-                ))}
+                </div>
+            )}
+
+            <div
+                style={{
+                    padding: 12,
+                    background: "#192b25",
+                    border: "1px solid #40584d",
+                    borderRadius: 8,
+                }}
+            >
+                <h3 style={{ margin: "0 0 12px", fontSize: 15 }}>
+                    Tétrominos suivants
+                </h3>
+
+                <div
+                    style={{
+                        display: "flex",
+                        justifyContent: "space-around",
+                        alignItems: "center",
+                        gap: 12,
+                    }}
+                >
+                    {tetrominosSuivants.map((tetromino) => (
+                        <div
+                            key={tetromino.id}
+                            title={NOMS_TETROMINOS[tetromino.type]}
+                            style={{
+                                flex: 1,
+                                minWidth: 0,
+                                display: "flex",
+                                flexDirection: "column",
+                                alignItems: "center",
+                                gap: 8,
+                                padding: 8,
+                                background: "#20362f",
+                                border: "1px solid #40584d",
+                                borderRadius: 6,
+                            }}
+                        >
+                            <ApercuTetromino
+                                type={tetromino.type}
+                                rotation={0}
+                            />
+
+                            <span
+                                style={{
+                                    fontSize: 12,
+                                    textAlign: "center",
+                                    color: "#a9b8ae",
+                                }}
+                            >
+                                {NOMS_TETROMINOS[tetromino.type]}
+                            </span>
+                        </div>
+                    ))}
+                </div>
             </div>
 
             <div>
@@ -115,14 +162,6 @@ export default function PanneauTetrominos({
                         ↻ Horaire
                     </button>
                 </div>
-
-                <p style={{ color: "#a9b8ae", fontSize: 12 }}>
-                    R : horaire · Maj + R : antihoraire
-                </p>
-            </div>
-
-            <div style={{ fontSize: 13, color: "#a9b8ae" }}>
-                Tétrominos placés : {nombrePlaces}
             </div>
 
             <button
