@@ -1,16 +1,21 @@
-import { FORMES, COULEURS_TETROMINOS } from "../tetrominos/config.ts";
-import type { TypeTetromino } from "../tetrominos/type.ts";
+import {
+    COULEURS_TETROMINOS,
+    tournerForme,
+} from "../tetrominos/config.ts";
+import type { TypeTetromino } from "../tetrominos/types.ts";
 
 interface ProprietesApercu {
     type: TypeTetromino;
     taille?: number;
+    rotation?: number;
 }
 
 export default function ApercuTetromino({
     type,
     taille = 22,
+    rotation = 0,
 }: ProprietesApercu) {
-    const cellules = FORMES[type];
+    const cellules = tournerForme(type, rotation);
 
     const largeur =
         Math.max(...cellules.map((cellule) => cellule.colonne)) + 1;
@@ -39,6 +44,7 @@ export default function ApercuTetromino({
                         borderRadius: 3,
                         width: taille,
                         height: taille,
+                        boxSizing: "border-box",
                     }}
                 />
             ))}

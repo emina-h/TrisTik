@@ -11,6 +11,7 @@ export interface TetrominoPlace {
     id: string;
     type: TypeTetromino;
     origine: CaseDeGrille;
+    rotation: number;
 }
 
 export interface CelluleTetromino {

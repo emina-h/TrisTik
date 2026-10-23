@@ -5,9 +5,10 @@ import { useClavier } from "../hooks/useKeyboard.ts";
 import { useDimensions } from "../hooks/useDimensions.ts";
 import { useCamera } from "../hooks/useCamera.ts";
 import { usePointeur } from "../hooks/usePointer.ts";
+import type { CaseDeGrille } from "../grid/types.tsx";
 import {
   calculerDimensionsZoneGrille,
-  trouverCaseSousPointeur
+  trouverCaseSousPointeur,
 } from "../grid/geometrie.ts";
 import { styleConteneurGrille } from "../grid/styles.ts";
 import LibellesColonnes from "./LibellesColonnes.tsx";
@@ -16,26 +17,34 @@ import ZoneGrille from "./ZoneGrille.tsx";
 import InfoCaseSurvolee from "./InfoCaseSurvolee.tsx";
 
 interface ProprietesDeLaGrille {
-  // ce qui est affiché dans la zone de grille (positionné grâce à useGrille())
   children?: ReactNode;
+  onPlacerTetromino: (caseCible: CaseDeGrille) => void;
 }
 
-export default function Grille({ children }: ProprietesDeLaGrille) {
+export default function Grille({
+  children,
+  onPlacerTetromino,
+}: ProprietesDeLaGrille) {
   const conteneurRef = useRef<HTMLDivElement>(null);
 
   const dimensionsConteneur = useDimensions(conteneurRef);
-  const dimensionsZone = calculerDimensionsZoneGrille(dimensionsConteneur);
+  const dimensionsZone = calculerDimensionsZoneGrille(
+    dimensionsConteneur,
+  );
 
   const touchesEnfoncees = useClavier();
   const [camera, glisserLaCameraEnPixels] = useCamera(touchesEnfoncees);
-  const { positionPointeur, glisseEnCours, proprietesPointeur } = usePointeur(
-    glisserLaCameraEnPixels
-  );
+
+  const {
+    positionPointeur,
+    glisseEnCours,
+    proprietesPointeur,
+  } = usePointeur(glisserLaCameraEnPixels);
 
   const caseSurvolee = trouverCaseSousPointeur(
     camera,
     dimensionsConteneur,
-    positionPointeur
+    positionPointeur,
   );
 
   return (
@@ -48,11 +57,17 @@ export default function Grille({ children }: ProprietesDeLaGrille) {
         aria-label="Grille interactive"
         style={styleConteneurGrille(glisseEnCours)}
         {...proprietesPointeur}
+        onClick={() => {
+          if (caseSurvolee && !glisseEnCours) {
+            onPlacerTetromino(caseSurvolee);
+          }
+        }}
       >
         <LibellesColonnes />
         <LibellesLignes />
         <ZoneGrille>{children}</ZoneGrille>
       </div>
+
       <InfoCaseSurvolee />
     </ContexteGrille.Provider>
   );
