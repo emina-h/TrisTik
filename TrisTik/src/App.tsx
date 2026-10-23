@@ -15,9 +15,7 @@ import type {
 } from "./tetrominos/types.ts";
 
 export default function App() {
-  const [prochains, setProchains] = useState(
-    () => creerFileTetrominos(3),
-  );
+  const [prochains, setProchains] = useState(() => creerFileTetrominos(4));
 
   const [rotation, setRotation] = useState(0);
 
