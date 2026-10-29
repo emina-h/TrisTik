@@ -11,15 +11,11 @@ default:
       - TrisTik/node_modules/
 
 build:
-  tags:
-    - build
   stage: build
   script:
     - cd TrisTik && bun install --frozen-lockfile --cache-dir .bun-cache && bun run build
 
 lint:
-  tags:
-    - lint
   stage: test
   script:
     - cd TrisTik && bun install --frozen-lockfile --cache-dir .bun-cache && bun run lint
@@ -48,8 +44,6 @@ browser-test:
     - cd TrisTik && npm ci --cache .npm-cache && npm run test:browser
 
 pages:
-  tags:
-    - deploy
   stage: deploy
   needs:
     - build
