@@ -49,7 +49,7 @@ export default function ZoneGrille({ children }: ProprietesDeLaZoneGrille) {
   const decalageDuPlanYEnPixels = positionYDuBordHautDeLigne(camera, dimensionsZone, 0);
 
   return (
-    <div style={styleZoneGrille(camera.tailleCaseEnPixels)}>
+    <div data-testid="grid-surface" style={styleZoneGrille(camera.tailleCaseEnPixels)}>
       <div style={stylePlanDeGrille(decalageDuPlanXEnPixels, decalageDuPlanYEnPixels)}>
         {casesVisibles}
       </div>

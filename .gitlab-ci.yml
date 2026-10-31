@@ -1,17 +1,58 @@
 image: oven/bun:1
 
-pages:
-  stage: deploy
+default:
   cache:
     key:
       files:
         - TrisTik/bun.lock
       prefix: bun
     paths:
+      - TrisTik/.bun-cache/
       - TrisTik/node_modules/
+
+build:
+  stage: build
+  script:
+    - cd TrisTik && bun install --frozen-lockfile --cache-dir .bun-cache && bun run build
+
+lint:
+  stage: test
+  script:
+    - cd TrisTik && bun install --frozen-lockfile --cache-dir .bun-cache && bun run lint
+
+test:
+  tags:
+    - test
+  stage: test
+  script:
+    - cd TrisTik && bun install --frozen-lockfile --cache-dir .bun-cache && bun run test
+
+browser-test:
+  tags:
+    - browser-test
+    - test
+  stage: test
+  image: mcr.microsoft.com/playwright:v1.64.1-noble
+  cache:
+    key:
+      files:
+        - TrisTik/package-lock.json
+      prefix: npm
+    paths:
+      - TrisTik/.npm-cache/
+  script:
+    - cd TrisTik && npm ci --cache .npm-cache && npm run test:browser
+
+pages:
+  stage: deploy
+  needs:
+    - build
+    - lint
+    - test
+    - browser-test
   script:
     - cd TrisTik
-    - bun install --frozen-lockfile
+    - bun install --frozen-lockfile --cache-dir .bun-cache
     - bun run build
     - mkdir -p ../public
     - cp -a dist/. ../public/
