@@ -1,64 +1,94 @@
 image: oven/bun:1
 
-default:
+stages:
+  - build
+  - test
+  - deploy
+
+.bun-cache:
   cache:
     key:
       files:
         - TrisTik/bun.lock
-      prefix: bun
     paths:
-      - TrisTik/.bun-cache/
       - TrisTik/node_modules/
+  before_script:
+    - cd TrisTik && bun install --frozen-lockfile
+
+.browser-cache:
+  cache:
+    key:
+      files:
+        - TrisTik/package-lock.json
+    paths:
+      - TrisTik/.npm/
+  before_script:
+    - cd TrisTik && npm ci --cache .npm --prefer-offline
 
 build:
+  extends: .bun-cache
   tags:
     - build
   stage: build
   script:
-    - cd TrisTik && bun install --frozen-lockfile --cache-dir .bun-cache && bun run build
+    - cd TrisTik && bun run build
 
 lint:
+  extends: .bun-cache
   tags:
     - lint
   stage: test
   script:
-    - cd TrisTik && bun install --frozen-lockfile --cache-dir .bun-cache && bun run lint
+    - cd TrisTik && bun run lint
 
 test:
+  extends: .bun-cache
   tags:
     - test
   stage: test
   script:
-    - cd TrisTik && bun install --frozen-lockfile --cache-dir .bun-cache && bun run test
+    - cd TrisTik && bun run test
+  artifacts:
+    when: always
+    reports:
+      junit: TrisTik/test-results/junit.xml
+    paths:
+      - TrisTik/test-results/
+    expire_in: 1 week
 
 browser-test:
+  extends: .browser-cache
   tags:
     - browser-test
     - test
   stage: test
   image: mcr.microsoft.com/playwright:v1.64.1-noble
-  cache:
-    key:
-      files:
-        - TrisTik/package-lock.json
-      prefix: npm
-    paths:
-      - TrisTik/.npm-cache/
   script:
-    - cd TrisTik && npm ci --cache .npm-cache && npm run test:browser
+    - cd TrisTik && npm run test:browser
+  artifacts:
+    when: always
+    reports:
+      junit: TrisTik/test-results/junit.xml
+    paths:
+      - TrisTik/test-results/
+    expire_in: 1 week
 
 pages:
+  extends: .bun-cache
   tags:
     - deploy
   stage: deploy
   needs:
-    - build
-    - lint
-    - test
-    - browser-test
+    - job: build
+      artifacts: false
+    - job: lint
+      artifacts: false
+    - job: test
+      artifacts: false
+    - job: browser-test
+      artifacts: false
   script:
     - cd TrisTik
-    - bun install --frozen-lockfile --cache-dir .bun-cache
     - bun run build
     - mkdir -p ../public
     - cp -a dist/. ../public/

@@ -1,9 +1,9 @@
 import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
-  testDir: './browser-tests',
+  testDir: './src',
+  testMatch: '**/*.spec.ts',
   fullyParallel: true,
-  reporter: 'list',
   use: {
     baseURL: 'http://127.0.0.1:4173/tristik/',
     browserName: 'chromium',
