@@ -1,8 +1,7 @@
 import type { CaseDeGrille } from "../grid/types.tsx";
+import type { Biome } from "../biomes/config.ts";
 
 export type TypeTetromino = "I" | "O" | "T" | "S" | "Z" | "J" | "L";
-
-export type Biome = "noir" | "rouge" | "vert" | "jaune" | "bleu";
 
 export interface Tetromino {
   id: string;

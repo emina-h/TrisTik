@@ -5,9 +5,9 @@ import {
   positionYDuBordHautDeLigne,
 } from "../grid/geometrie.ts";
 import {
-  BIOMES,
   tournerFormeAncree,
 } from "../tetrominos/config.ts";
+import { BIOMES } from "../biomes/config.ts";
 import type { TetrominoPlace } from "../tetrominos/types.ts";
 
 interface ProprietesTetrominosPlaces {

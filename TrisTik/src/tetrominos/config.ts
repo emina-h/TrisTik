@@ -2,8 +2,8 @@ import type {
   CelluleTetromino,
   Tetromino,
   TypeTetromino,
-  Biome,
 } from "./types.ts";
+import { genererBiomesTetromino } from "../biomes/config.ts";
 
 export const FORMES: Record<TypeTetromino, CelluleTetromino[]> = {
   I: [
@@ -131,90 +131,6 @@ export function tournerFormeAncree(
   }));
 }
 
-export const BIOMES: Record<
-  Biome,
-  { nom: string; couleur: string; poids: number }
-> = {
-  noir: { nom: "Noir", couleur: "#202124", poids: 17.5 },
-  rouge: { nom: "Rouge", couleur: "#e53935", poids: 30 },
-  vert: { nom: "Vert", couleur: "#43a047", poids: 30 },
-  jaune: { nom: "Jaune", couleur: "#fdd835", poids: 17.5 },
-  bleu: { nom: "Bleu", couleur: "#1e88e5", poids: 5 },
-};
-
-/**
- * Étape 1 : choix du nombre de biomes distincts.
- */
-function tirerNombreBiomes(): number {
-  const tirage = Math.random() * 100;
-
-  if (tirage < 15) return 1;
-  if (tirage < 60) return 2;
-  if (tirage < 85) return 3;
-
-  return 4;
-}
-
-/**
- * Étape 2 : sélection pondérée de biomes distincts.
- * Un biome sélectionné ne peut pas être sélectionné une seconde fois
- * dans cette étape.
- */
-function tirerBiomesDistincts(nombre: number): Biome[] {
-  const disponibles = (
-    Object.keys(BIOMES) as Biome[]
-  ).map((biome) => ({
-    biome,
-    poids: BIOMES[biome].poids,
-  }));
-
-  const resultat: Biome[] = [];
-
-  while (resultat.length < nombre) {
-    const poidsTotal = disponibles.reduce(
-      (total, item) => total + item.poids,
-      0,
-    );
-
-    let tirage = Math.random() * poidsTotal;
-
-    const index = disponibles.findIndex((item) => {
-      tirage -= item.poids;
-      return tirage < 0;
-    });
-
-    const position = index < 0
-      ? disponibles.length - 1
-      : index;
-
-    const selection = disponibles.splice(position, 1)[0];
-
-    resultat.push(selection.biome);
-  }
-
-  return resultat;
-}
-
-/**
- * Chaque carré choisit uniformément un biome parmi ceux
- * sélectionnés pour son tétromino.
- *
- * La répartition des quatre carrés n'est pas imposée :
- * un biome peut occuper 1, 2, 3 ou 4 carrés.
- */
-function genererBiomesPiece(): Biome[] {
-  const nombreBiomes = tirerNombreBiomes();
-  const biomesDisponibles = tirerBiomesDistincts(nombreBiomes);
-
-  return Array.from({ length: 4 }, () => {
-    const index = Math.floor(
-      Math.random() * biomesDisponibles.length,
-    );
-
-    return biomesDisponibles[index];
-  });
-}
-
 export function creerTetromino(): Tetromino {
   const type =
     TYPES_TETROMINOS[Math.floor(Math.random() * TYPES_TETROMINOS.length)];
@@ -222,7 +138,7 @@ export function creerTetromino(): Tetromino {
   return {
     id: crypto.randomUUID(),
     type,
-    biomes: genererBiomesPiece(),
+    biomes: genererBiomesTetromino(),
   };
 }
 

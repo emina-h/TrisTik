@@ -1,10 +1,10 @@
 import {
-  BIOMES,
   tournerForme,
 } from "../tetrominos/config.ts";
+import { BIOMES } from "../biomes/config.ts";
 
+import type { Biome } from "../biomes/config.ts";
 import type {
-  Biome,
   TypeTetromino,
 } from "../tetrominos/types.ts";
 
