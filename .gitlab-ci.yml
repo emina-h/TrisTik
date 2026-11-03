@@ -29,19 +29,19 @@ build:
   extends: .bun-cache
   stage: build
   script:
-    - cd TrisTik && bun run build
+    - bun run build
 
 lint:
   extends: .bun-cache
   stage: test
   script:
-    - cd TrisTik && bun run lint
+    - bun run lint
 
 test:
   extends: .bun-cache
   stage: test
   script:
-    - cd TrisTik && bun run test
+    - bun run test
   artifacts:
     when: always
     reports:
@@ -58,7 +58,7 @@ browser-test:
   stage: test
   image: mcr.microsoft.com/playwright:v1.64.1-noble
   script:
-    - cd TrisTik && npm run test:browser
+    - npm run test:browser
   artifacts:
     when: always
     reports:
@@ -80,7 +80,6 @@ pages:
     - job: browser-test
       artifacts: false
   script:
-    - cd TrisTik
     - bun run build
     - mkdir -p ../public
     - cp -a dist/. ../public/

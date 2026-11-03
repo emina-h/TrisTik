@@ -13,18 +13,18 @@ describe("genererBiomesTetromino", () => {
     { nombreBiomes: 3, tirageNombre: 0.7 },
     { nombreBiomes: 4, tirageNombre: 0.9 },
   ])("inclut chacun des $nombreBiomes biomes tirés", ({ nombreBiomes, tirageNombre }) => {
-      // Arrange
-      vi.spyOn(Math, "random")
-        .mockReturnValueOnce(tirageNombre)
-        .mockReturnValue(0.5);
+    // Arrange
+    vi.spyOn(Math, "random")
+      .mockReturnValueOnce(tirageNombre)
+      .mockReturnValue(0.5);
 
-      // Act
-      const biomes = genererBiomesTetromino();
+    // Act
+    const biomes = genererBiomesTetromino();
 
-      // Assert
-      expect(biomes).toHaveLength(4);
-      expect(new Set(biomes).size).toBe(nombreBiomes);
-      expect(biomes.every((biome) => biome in BIOMES)).toBe(true);
+    // Assert
+    expect(biomes).toHaveLength(4);
+    expect(new Set(biomes).size).toBe(nombreBiomes);
+    expect(biomes.every((biome) => biome in BIOMES)).toBe(true);
   });
 
   // Vérifie les deux côtés de chaque seuil : juste avant, l'ancien nombre s'applique ; au seuil, le suivant s'applique.
