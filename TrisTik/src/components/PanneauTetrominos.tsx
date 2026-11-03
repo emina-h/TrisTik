@@ -1,15 +1,24 @@
 
 import ApercuTetromino from "./ApercuTetrominos.tsx";
-import { NOMS_TETROMINOS } from "../tetrominos/config.ts";
-import type { Tetromino } from "../tetrominos/types.ts";
+
+import {
+  NOMS_TETROMINOS,
+} from "../tetrominos/config.ts";
+
+import type {
+  Tetromino,
+} from "../tetrominos/types.ts";
 
 interface ProprietesPanneau {
   prochains: Tetromino[];
   rotation: number;
   nombrePlaces: number;
+
   onTournerHoraire: () => void;
   onTournerAntihoraire: () => void;
   onReinitialiser: () => void;
+
+  partieTerminee: boolean;
 }
 
 export default function PanneauTetrominos({
@@ -18,6 +27,7 @@ export default function PanneauTetrominos({
   onTournerHoraire,
   onTournerAntihoraire,
   onReinitialiser,
+  partieTerminee,
 }: ProprietesPanneau) {
   const tetrominoActuel = prochains[0];
   const tetrominosSuivants = prochains.slice(1, 4);
@@ -44,10 +54,47 @@ export default function PanneauTetrominos({
         <h2 style={{ margin: "0 0 6px", fontSize: 18 }}>
           Tétrominos
         </h2>
+
         <p style={{ margin: 0, fontSize: 13, color: "#a9b8ae" }}>
-          Place les blocs dans l'ordre
+          Place les blocs dans l'ordre.
+        </p>
+
+        <p
+          style={{
+            margin: "8px 0 0",
+            fontSize: 12,
+            color: "#a9b8ae",
+          }}
+        >
+          Les contours verts indiquent les placements
+          valides. Ils changent après chaque rotation.
         </p>
       </div>
+
+      {partieTerminee && (
+        <div
+          role="alert"
+          style={{
+            padding: 12,
+            background: "#5b2525",
+            border: "1px solid #ef4444",
+            borderRadius: 8,
+            color: "#fecaca",
+          }}
+        >
+          <strong>Partie terminée !</strong>
+
+          <p
+            style={{
+              margin: "6px 0 0",
+              fontSize: 13,
+            }}
+          >
+            Aucun placement valide n'est disponible,
+            même après rotation du tétromino.
+          </p>
+        </div>
+      )}
 
       {tetrominoActuel && (
         <div
@@ -61,9 +108,15 @@ export default function PanneauTetrominos({
             background: "#2d493f",
             border: "2px solid #b4e6c7",
             borderRadius: 8,
+            opacity: partieTerminee ? 0.5 : 1,
           }}
         >
-          <div style={{ fontWeight: 600, fontSize: 13 }}>
+          <div
+            style={{
+              fontWeight: 600,
+              fontSize: 13,
+            }}
+          >
             Tétromino actuel
           </div>
 
@@ -74,7 +127,12 @@ export default function PanneauTetrominos({
             taille={24}
           />
 
-          <div style={{ fontWeight: 600, fontSize: 13 }}>
+          <div
+            style={{
+              fontWeight: 600,
+              fontSize: 13,
+            }}
+          >
             {NOMS_TETROMINOS[tetrominoActuel.type]}
           </div>
         </div>
@@ -88,7 +146,12 @@ export default function PanneauTetrominos({
           borderRadius: 8,
         }}
       >
-        <h3 style={{ margin: "0 0 12px", fontSize: 15 }}>
+        <h3
+          style={{
+            margin: "0 0 12px",
+            fontSize: 15,
+          }}
+        >
           Tétrominos suivants
         </h3>
 
@@ -141,20 +204,27 @@ export default function PanneauTetrominos({
       </div>
 
       <div>
-        <p style={{ fontSize: 13, margin: "0 0 8px" }}>
+        <p
+          style={{
+            fontSize: 13,
+            margin: "0 0 8px",
+          }}
+        >
           Rotation du bloc actuel
         </p>
 
         <div style={{ display: "flex", gap: 8 }}>
           <button
             type="button"
+            disabled={partieTerminee}
             onClick={onTournerAntihoraire}
             aria-label="Tourner dans le sens antihoraire"
             title="Tourner dans le sens antihoraire"
             style={{
               flex: 1,
               padding: "10px 4px",
-              cursor: "pointer",
+              cursor: partieTerminee ? "not-allowed" : "pointer",
+              opacity: partieTerminee ? 0.5 : 1,
             }}
           >
             ↺ Antihoraire
@@ -162,13 +232,15 @@ export default function PanneauTetrominos({
 
           <button
             type="button"
+            disabled={partieTerminee}
             onClick={onTournerHoraire}
             aria-label="Tourner dans le sens horaire"
             title="Tourner dans le sens horaire"
             style={{
               flex: 1,
               padding: "10px 4px",
-              cursor: "pointer",
+              cursor: partieTerminee ? "not-allowed" : "pointer",
+              opacity: partieTerminee ? 0.5 : 1,
             }}
           >
             ↻ Horaire

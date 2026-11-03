@@ -51,6 +51,7 @@ export default function TetrominosPlaces({
 
           const bordInterieur = "1px solid rgba(255, 255, 255, 0.45)";
           const bordExterieur = "2px solid #17211d";
+          // const bordExterieur = "2px solid white";
 
           return (
             <div
