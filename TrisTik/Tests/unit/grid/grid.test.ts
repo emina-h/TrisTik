@@ -3,18 +3,18 @@ import {
   creerCamera,
   deplacerCameraEnPixels,
   mettreAJourCamera
-} from "./camera.ts";
+} from "../../../src/grid/camera.ts";
 import {
   calculerDimensionsZoneGrille,
   calculerPlageVisible,
   trouverCaseSousPointeur
-} from "./geometrie.ts";
+} from "../../../src/grid/geometrie.ts";
 import {
   choisirEcartEntreLibelles,
   formaterNombreAvecSigneMoins,
   moduloPositif,
   nomDeColonne
-} from "./labels.ts";
+} from "../../../src/grid/labels.ts";
 
 describe("camera", () => {
   it("starts centered with the default cell size", () => {

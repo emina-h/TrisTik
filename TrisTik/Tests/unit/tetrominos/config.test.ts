@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BIOMES } from "../biomes/config.ts";
+import { BIOMES } from "../../../src/biomes/config.ts";
 import {
   creerFileTetrominos,
   creerTetromino,
@@ -7,7 +7,7 @@ import {
   tournerForme,
   tournerFormeAncree,
   TYPES_TETROMINOS,
-} from "./config.ts";
+} from "../../../src/tetrominos/config.ts";
 
 afterEach(() => {
   vi.restoreAllMocks();

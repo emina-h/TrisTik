@@ -41,14 +41,14 @@ test:
   extends: .bun-cache
   stage: test
   script:
-    - bun run test
+    - mkdir -p test-results
+    - bun run test -- --reporter=default --reporter=junit --outputFile=test-results/junit.xml
   artifacts:
     when: always
     reports:
       junit: TrisTik/test-results/junit.xml
     paths:
       - TrisTik/test-results/
-    expire_in: 1 week
 
 browser-test:
   extends: .browser-cache
@@ -58,27 +58,23 @@ browser-test:
   stage: test
   image: mcr.microsoft.com/playwright:v1.64.1-noble
   script:
-    - npm run test:browser
+    - mkdir -p test-results
+    - PLAYWRIGHT_JUNIT_OUTPUT_NAME=test-results/junit.xml npm run test:browser -- --reporter=junit
   artifacts:
     when: always
     reports:
       junit: TrisTik/test-results/junit.xml
     paths:
       - TrisTik/test-results/
-    expire_in: 1 week
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH || $CI_COMMIT_BRANCH == "dev"'
 
 pages:
   extends: .bun-cache
   stage: deploy
-  needs:
-    - job: build
-      artifacts: false
-    - job: lint
-      artifacts: false
-    - job: test
-      artifacts: false
-    - job: browser-test
-      artifacts: false
+  dependencies: []
   script:
     - bun run build
     - mkdir -p ../public

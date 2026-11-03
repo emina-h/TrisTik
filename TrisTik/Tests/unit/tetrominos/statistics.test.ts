@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { BIOMES, type Biome } from "../src/biomes/config.ts";
-import { creerTetromino } from "../src/tetrominos/config.ts";
+import { BIOMES, type Biome } from "../../../src/biomes/config.ts";
+import { creerTetromino } from "../../../src/tetrominos/config.ts";
 
 describe("statistiques de génération", () => {
   it("répartit 10 000 tirages par nombre de types et par couleur de biome", () => {

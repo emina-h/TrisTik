@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BIOMES, genererBiomesTetromino } from "./config.ts";
+import { BIOMES, genererBiomesTetromino } from "../../../src/biomes/config.ts";
 
 afterEach(() => {
   vi.restoreAllMocks();
