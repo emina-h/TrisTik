@@ -94,13 +94,11 @@ export default function ApercuPlacement({
 
               boxSizing: "border-box",
 
-              background: valide
-                ? BIOMES[biome].couleur
-                : "#ef4444",
+              background: BIOMES[biome].couleur,
 
               opacity: 0.5,
 
-              border: `2px solid ${valide ? "#17211d" : "#7f1d1d"}`,
+              border: `2px solid "#17211d"`,
 
               borderRadius: 4,
 
