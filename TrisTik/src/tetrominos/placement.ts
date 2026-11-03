@@ -56,32 +56,6 @@ function construireOccupation(
   return occupation;
 }
 
-function trouverPremierBlocBleu(
-  places: TetrominoPlace[],
-): { colonne: number; ligne: number } | null {
-  for (const place of places) {
-    const cellules = tournerFormeAncree(
-      place.type,
-      place.rotation,
-    );
-
-    const indexBleu = place.biomes.findIndex(
-      (biome) => biome === "bleu",
-    );
-
-    if (indexBleu !== -1) {
-      const cellule = cellules[indexBleu];
-
-      return {
-        colonne: place.origine.numeroColonne + cellule.colonne,
-        ligne: place.origine.numeroLigne + cellule.ligne,
-      };
-    }
-  }
-
-  return null;
-}
-
 /**
  * Vérifie si un tétromino peut être placé.
  *
@@ -95,6 +69,7 @@ function trouverPremierBlocBleu(
  * Les contacts entre les cellules d'un même tétromino
  * ne sont pas contrôlés par la règle du bleu.
  */
+
 export function verifierPlacement(
   tetromino: Tetromino,
   rotation: number,
@@ -107,7 +82,6 @@ export function verifierPlacement(
   );
 
   const occupation = construireOccupation(places);
-  const premierBlocBleu = trouverPremierBlocBleu(places);
   const candidat = new Map<string, Biome>();
 
   // Construire les quatre cellules du nouveau tétromino.
@@ -140,23 +114,9 @@ export function verifierPlacement(
 
   let toucheUnTetromino = false;
 
-  // Contrôle des quatre côtés de chaque cellule.
+  // Vérifier les quatre côtés de chaque cellule candidate.
   for (const [cle, biome] of candidat) {
     const [colonne, ligne] = cle.split(",").map(Number);
-
-    // Les quatre cases autour du premier bloc bleu
-    // doivent obligatoirement accueillir du bleu.
-    if (premierBlocBleu !== null) {
-      const estAdjacentAuPremierBleu = DIRECTIONS.some(
-        ([dx, dy]) =>
-          colonne === premierBlocBleu.colonne + dx &&
-          ligne === premierBlocBleu.ligne + dy,
-      );
-
-      if (estAdjacentAuPremierBleu && biome !== "bleu") {
-        return false;
-      }
-    }
 
     for (const [dx, dy] of DIRECTIONS) {
       const cleVoisine = creerCle(
@@ -164,14 +124,29 @@ export function verifierPlacement(
         ligne + dy,
       );
 
-      if (occupation.has(cleVoisine)) {
-        toucheUnTetromino = true;
+      const biomeExistant = occupation.get(cleVoisine);
+
+      if (biomeExistant === undefined) {
+        continue;
       }
+
+      // Un nouveau bloc non bleu ne peut pas toucher
+      // un bloc bleu déjà placé.
+      if (
+        biome !== "bleu" &&
+        biomeExistant === "bleu"
+      ) {
+        return false;
+      }
+
+      // Au moins un contact avec une pièce existante.
+      toucheUnTetromino = true;
     }
   }
 
   return toucheUnTetromino;
 }
+
 
 /**
  * Recherche toutes les positions valides pour une rotation.
@@ -268,4 +243,41 @@ export function existeUnPlacementPossible(
   }
 
   return false;
+}
+
+export function trouverCasesReserveesBleues(
+  places: TetrominoPlace[],
+): Set<string> {
+  for (const place of places) {
+    const cellules = tournerFormeAncree(
+      place.type,
+      place.rotation,
+    );
+
+    for (let index = 0; index < place.biomes.length; index++) {
+      if (place.biomes[index] !== "bleu") {
+        continue;
+      }
+
+      const celluleBleue = cellules[index];
+
+      const colonne =
+        place.origine.numeroColonne + celluleBleue.colonne;
+
+      const ligne =
+        place.origine.numeroLigne + celluleBleue.ligne;
+
+      const casesReservees = new Set<string>();
+
+      for (const [dx, dy] of DIRECTIONS) {
+        casesReservees.add(
+          creerCle(colonne + dx, ligne + dy),
+        );
+      }
+
+      return casesReservees;
+    }
+  }
+
+  return new Set<string>();
 }
