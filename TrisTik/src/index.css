@@ -247,4 +247,8 @@
   #info ul li button {
     float: right;
   }
+
+  .case-biome {
+    transition: filter 120ms ease, outline-color 120ms ease;
+  }
 }

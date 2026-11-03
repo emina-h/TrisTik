@@ -5,9 +5,9 @@ import {
   positionYDuBordHautDeLigne,
 } from "../grid/geometrie.ts";
 import {
-  COULEURS_TETROMINOS,
   tournerFormeAncree,
 } from "../tetrominos/config.ts";
+import { BIOMES } from "../biomes/config.ts";
 import type { TetrominoPlace } from "../tetrominos/types.ts";
 
 interface ProprietesTetrominosPlaces {
@@ -41,7 +41,7 @@ export default function TetrominosPlaces({
             forme.some(
               (autre) =>
                 autre.colonne === cellule.colonne + deltaColonne &&
-                                autre.ligne === cellule.ligne + deltaLigne,
+                autre.ligne === cellule.ligne + deltaLigne,
             );
 
           const haut = possedeVoisin(0, -1);
@@ -56,7 +56,8 @@ export default function TetrominosPlaces({
             <div
               key={`${tetromino.id}-${index}`}
               data-testid="tetromino-place"
-              title={`Tétromino ${tetromino.type}`}
+              title={`Tétromino ${tetromino.type} — biome ${BIOMES[tetromino.biomes[index] ?? "bleu"].nom}`}
+              className="case-biome"
               style={{
                 position: "absolute",
                 left: positionXDuBordGaucheDeColonne(
@@ -72,13 +73,12 @@ export default function TetrominosPlaces({
                 width: taille,
                 height: taille,
                 boxSizing: "border-box",
-                background: COULEURS_TETROMINOS[tetromino.type],
+                background: BIOMES[tetromino.biomes[index] ?? "bleu"].couleur,
                 borderTop: haut ? bordInterieur : bordExterieur,
                 borderRight: droite ? bordInterieur : bordExterieur,
                 borderBottom: bas ? bordInterieur : bordExterieur,
                 borderLeft: gauche ? bordInterieur : bordExterieur,
                 borderRadius: 2,
-                pointerEvents: "none",
                 zIndex: 2,
               }}
             />

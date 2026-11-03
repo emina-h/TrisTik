@@ -69,6 +69,7 @@ export default function PanneauTetrominos({
 
           <ApercuTetromino
             type={tetrominoActuel.type}
+            biomes={tetrominoActuel.biomes}
             rotation={rotation}
             taille={24}
           />
@@ -120,6 +121,7 @@ export default function PanneauTetrominos({
             >
               <ApercuTetromino
                 type={tetromino.type}
+                biomes={tetromino.biomes}
                 rotation={0}
                 taille={18}
               />

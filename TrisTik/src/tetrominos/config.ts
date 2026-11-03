@@ -3,6 +3,7 @@ import type {
   Tetromino,
   TypeTetromino,
 } from "./types.ts";
+import { genererBiomesTetromino } from "../biomes/config.ts";
 
 export const FORMES: Record<TypeTetromino, CelluleTetromino[]> = {
   I: [
@@ -132,16 +133,18 @@ export function tournerFormeAncree(
 
 export function creerTetromino(): Tetromino {
   const type =
-    TYPES_TETROMINOS[
-      Math.floor(Math.random() * TYPES_TETROMINOS.length)
-    ];
+    TYPES_TETROMINOS[Math.floor(Math.random() * TYPES_TETROMINOS.length)];
 
   return {
     id: crypto.randomUUID(),
     type,
+    biomes: genererBiomesTetromino(),
   };
 }
 
 export function creerFileTetrominos(nombre = 3): Tetromino[] {
-  return Array.from({ length: nombre }, () => creerTetromino());
+  return Array.from(
+    { length: nombre },
+    () => creerTetromino(),
+  );
 }
