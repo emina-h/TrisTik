@@ -4,9 +4,9 @@ import {
   positionYDuBordHautDeLigne,
 } from "../grid/geometrie.ts";
 import {
-  COULEURS_TETROMINOS,
   tournerFormeAncree,
 } from "../tetrominos/config.ts";
+import { BIOMES } from "../biomes/config.ts";
 import type { Tetromino, TetrominoPlace } from "../tetrominos/types.ts";
 
 interface ProprietesApercuPlacement {
@@ -61,6 +61,8 @@ export default function ApercuPlacement({
           <div
             key={`${tetromino.id}-${index}`}
             data-testid="apercu-placement"
+            title={`Biome : ${BIOMES[tetromino.biomes[index] ?? "bleu"].nom}`}
+            className="case-biome"
             style={{
               position: "absolute",
               left: positionXDuBordGaucheDeColonne(
@@ -77,11 +79,10 @@ export default function ApercuPlacement({
               height: taille,
               boxSizing: "border-box",
               background: valide
-                ? COULEURS_TETROMINOS[tetromino.type]
+                ? BIOMES[tetromino.biomes[index] ?? "bleu"].couleur
                 : "#ef4444",
               opacity: 0.5,
-              border: `2px solid ${valide ? "#17211d" : "#7f1d1d"
-              }`,
+              border: `2px solid ${valide ? "#17211d" : "#7f1d1d"}`,
               borderRadius: 4,
               boxShadow: valide
                 ? "inset 0 0 0 1px rgba(255, 255, 255, 0.25)"

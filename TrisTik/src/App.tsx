@@ -106,6 +106,7 @@ export default function App() {
     const nouveauTetrominoPlace: TetrominoPlace = {
       id: tetrominoSelectionne.id,
       type: tetrominoSelectionne.type,
+      biomes: tetrominoSelectionne.biomes,
       origine: caseCible,
       rotation,
     };

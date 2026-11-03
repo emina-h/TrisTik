@@ -1,63 +1,107 @@
 image: oven/bun:1
 
-default:
+stages:
+  - build
+  - test
+  - deploy
+
+workflow:
+  rules:
+    - &dev-main-mr-rule
+      if: '$CI_PIPELINE_SOURCE == "merge_request_event" && ($CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main")'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+.bun-cache:
   cache:
     key:
       files:
         - TrisTik/bun.lock
-      prefix: bun
     paths:
-      - TrisTik/.bun-cache/
       - TrisTik/node_modules/
+  before_script:
+    - cd TrisTik && bun install --frozen-lockfile
+
+.browser-cache:
+  cache:
+    key:
+      files:
+        - TrisTik/package-lock.json
+    paths:
+      - TrisTik/.npm/
+  before_script:
+    - cd TrisTik && npm ci --cache .npm --prefer-offline
+
+.dev-main-pipelines:
+  rules: &dev-main-pipeline-rules
+    - *dev-main-mr-rule
+    - if: '$CI_PIPELINE_SOURCE == "push" && ($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main")'
+
+.branch-and-dev-main-mr-pipelines:
+  rules: &branch-and-dev-main-mr-rules
+    - &branch-push-rule
+      if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH'
+    - *dev-main-mr-rule
 
 build:
+  extends: .bun-cache
   stage: build
+  rules:
+    - &default-branch-rule
+      if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - *branch-push-rule
+    - *dev-main-mr-rule
   script:
-    - cd TrisTik && bun install --frozen-lockfile --cache-dir .bun-cache && bun run build
+    - bun run build
+  artifacts:
+    paths:
+      - TrisTik/dist/
 
 lint:
+  extends: .bun-cache
   stage: test
+  rules: *branch-and-dev-main-mr-rules
   script:
-    - cd TrisTik && bun install --frozen-lockfile --cache-dir .bun-cache && bun run lint
+    - bun run lint
 
 test:
-  tags:
-    - test
+  extends: .bun-cache
   stage: test
+  rules: *branch-and-dev-main-mr-rules
   script:
-    - cd TrisTik && bun install --frozen-lockfile --cache-dir .bun-cache && bun run test
+    - mkdir -p test-results
+    - bun run test -- --reporter=default --reporter=junit --outputFile=test-results/junit.xml
+  artifacts: &junit-artifacts
+    when: always
+    reports:
+      junit: TrisTik/test-results/junit.xml
+    paths:
+      - TrisTik/test-results/
 
 browser-test:
+  extends: .browser-cache
   tags:
     - browser-test
     - test
   stage: test
   image: mcr.microsoft.com/playwright:v1.64.1-noble
-  cache:
-    key:
-      files:
-        - TrisTik/package-lock.json
-      prefix: npm
-    paths:
-      - TrisTik/.npm-cache/
   script:
-    - cd TrisTik && npm ci --cache .npm-cache && npm run test:browser
+    - mkdir -p test-results
+    - PLAYWRIGHT_JUNIT_OUTPUT_NAME=test-results/junit.xml npm run test:browser -- --reporter=junit
+  artifacts: *junit-artifacts
+  rules: *dev-main-pipeline-rules
 
 pages:
   stage: deploy
-  needs:
+  dependencies:
     - build
-    - lint
-    - test
-    - browser-test
   script:
-    - cd TrisTik
-    - bun install --frozen-lockfile --cache-dir .bun-cache
-    - bun run build
-    - mkdir -p ../public
-    - cp -a dist/. ../public/
+    - mkdir -p public
+    - cp -a TrisTik/dist/. public/
   artifacts:
     paths:
       - public
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - *default-branch-rule
