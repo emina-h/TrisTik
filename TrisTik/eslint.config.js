@@ -40,12 +40,5 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser
     }
-  },
-  {
-    files: ["**/*.{json, jsonc}"],
-    extends: ["plugin:jsonc/recommended-with-jsonc"],
-    rules: {
-      "jsonc/indent": ["error", 2]
-    }
   }
 ]);

@@ -27,24 +27,18 @@ stages:
 
 build:
   extends: .bun-cache
-  tags:
-    - build
   stage: build
   script:
     - cd TrisTik && bun run build
 
 lint:
   extends: .bun-cache
-  tags:
-    - lint
   stage: test
   script:
     - cd TrisTik && bun run lint
 
 test:
   extends: .bun-cache
-  tags:
-    - test
   stage: test
   script:
     - cd TrisTik && bun run test
@@ -75,8 +69,6 @@ browser-test:
 
 pages:
   extends: .bun-cache
-  tags:
-    - deploy
   stage: deploy
   needs:
     - job: build
