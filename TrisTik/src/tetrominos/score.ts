@@ -76,19 +76,11 @@ export function calculerScorePlacement(
   // 1 point par contact entre deux blocs de même biome.
   const pointsContacts = aretesIdentiques;
 
-  // Vérifier que le tétromino possède une seule couleur.
-  const biomeUnique = tetromino.biomes.every(
-    (biome) => biome === tetromino.biomes[0],
-  );
-
-  // Vérifier que tous les contacts autour du tétromino
-  // correspondent à sa couleur.
-  const contourIdentique =
-    nombreAretes > 0 &&
-    aretesIdentiques === nombreAretes;
-
+  // 10 points supplémentaires si tous les contacts sont identiques.
   const bonusParfait =
-    biomeUnique && contourIdentique ? 10 : 0;
+    nombreAretes > 0 && aretesIdentiques === nombreAretes
+      ? 10
+      : 0;
 
   const total =
     pointsPose + pointsContacts + bonusParfait;
