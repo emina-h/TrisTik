@@ -1,3 +1,4 @@
+
 import type { CaseDeGrille } from "../grid/types.tsx";
 import { tournerFormeAncree } from "./config.ts";
 import type { Tetromino, TetrominoPlace } from "./types.ts";
@@ -49,16 +50,26 @@ export function calculerScorePlacement(
   let aretesIdentiques = 0;
   let nombreAretes = 0;
 
-  // Comparer chaque bloc avec ses voisins déjà placés.
+  // Construire les cellules de la pièce candidate.
+  const candidat = new Map<string, Biome>();
+
   formeCandidate.forEach((cellule, index) => {
     const colonne = origine.numeroColonne + cellule.colonne;
     const ligne = origine.numeroLigne + cellule.ligne;
 
-    const biomeActuel = tetromino.biomes[index] ?? "bleu";
+    candidat.set(
+      `${colonne},${ligne}`,
+      tetromino.biomes[index] ?? "bleu",
+    );
+  });
+
+  // Comparer les contacts avec les pièces déjà placées.
+  for (const [cle, biomeActuel] of candidat) {
+    const [colonne, ligne] = cle.split(",").map(Number);
 
     for (const [dx, dy] of directions) {
-      const voisin = `${colonne + dx},${ligne + dy}`;
-      const biomeVoisin = occupation.get(voisin);
+      const cleVoisine = `${colonne + dx},${ligne + dy}`;
+      const biomeVoisin = occupation.get(cleVoisine);
 
       if (biomeVoisin !== undefined) {
         nombreAretes++;
@@ -68,22 +79,45 @@ export function calculerScorePlacement(
         }
       }
     }
-  });
+  }
+
+  // Vérifier si tous les côtés extérieurs de la pièce
+  // sont entourés par des blocs du même biome.
+  let nombreCotesExterieurs = 0;
+  let nombreCotesCorrespondants = 0;
+
+  for (const [cle, biomeActuel] of candidat) {
+    const [colonne, ligne] = cle.split(",").map(Number);
+
+    for (const [dx, dy] of directions) {
+      const cleVoisine = `${colonne + dx},${ligne + dy}`;
+
+      // Ignorer les contacts internes au nouveau tétrimino.
+      if (candidat.has(cleVoisine)) {
+        continue;
+      }
+
+      nombreCotesExterieurs++;
+
+      const biomeVoisin = occupation.get(cleVoisine);
+
+      if (biomeVoisin === biomeActuel) {
+        nombreCotesCorrespondants++;
+      }
+    }
+  }
+
+  const bonusParfait =
+    nombreCotesExterieurs > 0 &&
+      nombreCotesCorrespondants === nombreCotesExterieurs
+      ? 10
+      : 0;
 
   // 1 point pour la pièce posée.
   const pointsPose = 1;
 
   // 1 point par contact entre deux blocs de même biome.
-  const pointsContacts = aretesIdentiques;
-
-  // 10 points supplémentaires si tous les contacts sont identiques.
-  const bonusParfait =
-    nombreAretes > 0 && aretesIdentiques === nombreAretes
-      ? 10
-      : 0;
-
-  const total =
-    pointsPose + pointsContacts + bonusParfait;
+  const total = pointsPose + aretesIdentiques + bonusParfait;
 
   return {
     pointsPose,
