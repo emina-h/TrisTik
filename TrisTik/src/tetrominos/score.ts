@@ -6,6 +6,7 @@ import type { Biome } from "../biomes/config.ts";
 export interface ResultatScore {
   pointsPose: number;
   aretesIdentiques: number;
+  pointsCouleurs: number;
   nombreAretes: number;
   bonusParfait: number;
   total: number;
@@ -34,10 +35,7 @@ export function calculerScorePlacement(
     });
   }
 
-  const formeCandidate = tournerFormeAncree(
-    tetromino.type,
-    rotation,
-  );
+  const formeCandidate = tournerFormeAncree(tetromino.type, rotation);
 
   const directions = [
     [0, -1],
@@ -49,7 +47,13 @@ export function calculerScorePlacement(
   let aretesIdentiques = 0;
   let nombreAretes = 0;
 
-  // Comparer chaque bloc avec ses voisins déjà placés.
+  // Mémoriser les couleurs ayant créé un contact identique.
+  const biomesEnContact = new Set<Biome>();
+
+  // Mémoriser les blocs qui ont déjà rapporté un point de contact.
+  const cellulesEnContact = new Set<number>();
+
+  // Comparer les blocs du nouveau tétromino avec les blocs voisins.
   formeCandidate.forEach((cellule, index) => {
     const colonne = origine.numeroColonne + cellule.colonne;
     const ligne = origine.numeroLigne + cellule.ligne;
@@ -65,37 +69,47 @@ export function calculerScorePlacement(
 
         if (biomeActuel === biomeVoisin) {
           aretesIdentiques++;
+
+          biomesEnContact.add(biomeActuel);
+          cellulesEnContact.add(index);
         }
       }
     }
   });
 
-  // 1 point pour la pièce posée.
+  // Compter les autres blocs ayant une couleur identique
+  // à celle d'au moins un contact réussi.
+  const pointsCouleurs = tetromino.biomes.filter(
+    (biome, index) =>
+      biomesEnContact.has(biome) &&
+      !cellulesEnContact.has(index),
+  ).length;
+
   const pointsPose = 1;
 
-  // 1 point par contact entre deux blocs de même biome.
-  const pointsContacts = aretesIdentiques;
-
-  // Vérifier que le tétromino possède une seule couleur.
+  // Bonus de 10 points si le tétromino est monochrome
+  // et que tous ses contacts sont de la même couleur.
   const biomeUnique = tetromino.biomes.every(
     (biome) => biome === tetromino.biomes[0],
   );
 
-  // Vérifier que tous les contacts autour du tétromino
-  // correspondent à sa couleur.
-  const contourIdentique =
-    nombreAretes > 0 &&
-    aretesIdentiques === nombreAretes;
-
   const bonusParfait =
-    biomeUnique && contourIdentique ? 10 : 0;
+    biomeUnique &&
+      nombreAretes > 0 &&
+      aretesIdentiques === nombreAretes
+      ? 10
+      : 0;
 
   const total =
-    pointsPose + pointsContacts + bonusParfait;
+    pointsPose +
+    aretesIdentiques +
+    pointsCouleurs +
+    bonusParfait;
 
   return {
     pointsPose,
     aretesIdentiques,
+    pointsCouleurs,
     nombreAretes,
     bonusParfait,
     total,

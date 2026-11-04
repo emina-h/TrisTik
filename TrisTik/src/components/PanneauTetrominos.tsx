@@ -258,6 +258,11 @@ export default function PanneauTetrominos({
               </div>
 
               <div style={{ display: "flex", justifyContent: "space-between" }}>
+                <span>Blocs de même couleur</span>
+                <strong>+{dernierScore.pointsCouleurs}</strong>
+              </div>
+
+              <div style={{ display: "flex", justifyContent: "space-between" }}>
                 <span>Bonus placement parfait</span>
                 <strong>+{dernierScore.bonusParfait}</strong>
               </div>
