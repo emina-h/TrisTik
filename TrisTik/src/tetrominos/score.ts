@@ -81,43 +81,70 @@ export function calculerScorePlacement(
     }
   }
 
-  // Vérifier si tous les côtés extérieurs de la pièce
-  // sont entourés par des blocs du même biome.
-  let nombreCotesExterieurs = 0;
-  let nombreCotesCorrespondants = 0;
+  const nombrePiecesCompletees = places.filter((place) => {
+    const formePlacee = tournerFormeAncree(place.type, place.rotation);
+    const cellulesPlacees = new Map<string, Biome>();
 
-  for (const [cle, biomeActuel] of candidat) {
-    const [colonne, ligne] = cle.split(",").map(Number);
+    formePlacee.forEach((cellule, index) => {
+      const colonne = place.origine.numeroColonne + cellule.colonne;
+      const ligne = place.origine.numeroLigne + cellule.ligne;
+      cellulesPlacees.set(
+        `${colonne},${ligne}`,
+        place.biomes[index] ?? "bleu",
+      );
+    });
 
-    for (const [dx, dy] of directions) {
-      const cleVoisine = `${colonne + dx},${ligne + dy}`;
+    let toucheParCandidat = false;
 
-      // Ignorer les contacts internes au nouveau tétrimino.
-      if (candidat.has(cleVoisine)) {
-        continue;
-      }
+    for (const [cle, biomeActuel] of cellulesPlacees) {
+      const [colonne, ligne] = cle.split(",").map(Number);
 
-      nombreCotesExterieurs++;
+      for (const [dx, dy] of directions) {
+        const cleVoisine = `${colonne + dx},${ligne + dy}`;
 
-      const biomeVoisin = occupation.get(cleVoisine);
+        if (cellulesPlacees.has(cleVoisine)) {
+          continue;
+        }
 
-      if (biomeVoisin === biomeActuel) {
-        nombreCotesCorrespondants++;
+        const biomeCandidat = candidat.get(cleVoisine);
+        const biomeContact = biomeCandidat ?? occupation.get(cleVoisine);
+
+        if (biomeCandidat !== undefined) {
+          toucheParCandidat = true;
+        }
+
+        if (biomeContact === undefined || biomeContact !== biomeActuel) {
+          return false;
+        }
       }
     }
-  }
+
+    return toucheParCandidat;
+  }).length;
+
+  const candidatEstComplete = [...candidat].every(([cle, biomeActuel]) => {
+    const [colonne, ligne] = cle.split(",").map(Number);
+
+    return directions.every(([dx, dy]) => {
+      const cleVoisine = `${colonne + dx},${ligne + dy}`;
+
+      if (candidat.has(cleVoisine)) {
+        return true;
+      }
+
+      const biomeVoisin = occupation.get(cleVoisine);
+      return biomeVoisin !== undefined && biomeVoisin === biomeActuel;
+    });
+  });
 
   const bonusParfait =
-    nombreCotesExterieurs > 0 &&
-      nombreCotesCorrespondants === nombreCotesExterieurs
-      ? 10
-      : 0;
+    (nombrePiecesCompletees + Number(candidatEstComplete)) * 10;
 
   // 1 point pour la pièce posée.
   const pointsPose = 1;
 
-  // 1 point par contact entre deux blocs de même biome.
-  const total = pointsPose + aretesIdentiques + bonusParfait;
+  // 1 point par contact, plus 1 point si les biomes sont identiques.
+  const total = pointsPose + nombreAretes + aretesIdentiques + bonusParfait;
 
   return {
     pointsPose,
