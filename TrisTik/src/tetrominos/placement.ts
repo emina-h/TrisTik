@@ -64,7 +64,7 @@ function construireOccupation(
  * - Le premier tétromino peut être placé librement.
  * - Les suivants doivent toucher une pièce existante.
  * - Les diagonales ne comptent pas.
- * - Un biome bleu ne peut toucher qu'un biome bleu.
+ * - Un biome non bleu ne peut pas toucher un biome bleu.
  *
  * Les contacts entre les cellules d'un même tétromino
  * ne sont pas contrôlés par la règle du bleu.

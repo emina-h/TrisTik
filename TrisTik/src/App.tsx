@@ -8,6 +8,13 @@ import ApercuPlacement from "./components/ApercuPlacement.tsx";
 import PlacementsValides from "./components/PlacementsValides.tsx";
 
 import type { CaseDeGrille } from "./grid/types.tsx";
+import {
+  calculerScorePlacement,
+} from "./tetrominos/score.ts";
+
+import type {
+  ResultatScore,
+} from "./tetrominos/score.ts";
 
 import {
   stylePage,
@@ -41,6 +48,11 @@ export default function App() {
   // Tétrominos déjà placés sur la grille.
   const [tetrominosPlaces, setTetrominosPlaces] =
     useState<TetrominoPlace[]>([]);
+
+  const [scoreTotal, setScoreTotal] = useState(0);
+
+  const [dernierScore, setDernierScore] =
+    useState<ResultatScore | null>(null);
 
   // Le premier élément de la file est toujours le tétromino actuel.
   const tetrominoSelectionne = prochains[0] ?? null;
@@ -117,31 +129,36 @@ export default function App() {
   /**
    * Place le tétromino sur la grille.
    */
-  const placerTetromino = (
-    caseCible: CaseDeGrille,
-  ) => {
-    // Impossible de placer une pièce après la fin de partie.
+
+  const placerTetromino = (caseCible: CaseDeGrille) => {
+    if (!tetrominoSelectionne) {
+      return;
+    }
+
     if (
-      !tetrominoSelectionne ||
-      partieTerminee
+      partieTerminee ||
+      !verifierPlacement(
+        tetrominoSelectionne,
+        rotation,
+        caseCible,
+        tetrominosPlaces,
+      )
     ) {
       return;
     }
 
-    // Vérification de toutes les contraintes.
-    const placementValide = verifierPlacement(
+    // Calcul du score avant d'ajouter la nouvelle pièce.
+    const resultatScore = calculerScorePlacement(
       tetrominoSelectionne,
       rotation,
       caseCible,
       tetrominosPlaces,
     );
 
-    // Si le placement est interdit, on ne fait rien.
-    if (!placementValide) {
-      return;
-    }
+    // Mise à jour du score total et du dernier placement.
+    setScoreTotal((ancienScore) => ancienScore + resultatScore.total);
+    setDernierScore(resultatScore);
 
-    // Création du tétromino placé.
     const nouveauTetrominoPlace: TetrominoPlace = {
       id: tetrominoSelectionne.id,
       type: tetrominoSelectionne.type,
@@ -150,21 +167,20 @@ export default function App() {
       rotation,
     };
 
-    // Ajout à la grille.
     setTetrominosPlaces((places) => [
       ...places,
       nouveauTetrominoPlace,
     ]);
 
-    // Passage automatique au tétromino suivant.
+    // Le bloc suivant devient automatiquement actif.
     setProchains((fileActuelle) => [
       ...fileActuelle.slice(1),
       creerTetromino(),
     ]);
 
-    // Réinitialisation de la rotation.
     setRotation(0);
   };
+
 
   /**
    * Réinitialisation complète de la partie.
@@ -173,6 +189,9 @@ export default function App() {
     setTetrominosPlaces([]);
     setProchains(creerFileTetrominos(4));
     setRotation(0);
+
+    setScoreTotal(0);
+    setDernierScore(null);
   };
 
   return (
@@ -236,6 +255,8 @@ export default function App() {
           onTournerAntihoraire={tournerAntihoraire}
           onReinitialiser={reinitialiser}
           partieTerminee={partieTerminee}
+          scoreTotal={scoreTotal}
+          dernierScore={dernierScore}
         />
       </div>
 
