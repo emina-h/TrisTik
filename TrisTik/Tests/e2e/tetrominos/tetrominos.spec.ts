@@ -65,3 +65,21 @@ test("tourne et place le tétromino en conservant ses biomes", async ({ page }) 
   expect(typesPlaces).toEqual(Array(4).fill(`Tétromino ${typeTetromino}`));
   expect(biomesPlaces).toEqual(biomesApercu);
 });
+
+test("une tentative de placement sans contact ne pose pas de pièce et ne change pas le score", async ({ page }) => {
+  await page.goto("/");
+
+  const grille = page.getByRole("region", { name: "Grille interactive" });
+  const casesPlacees = page.getByTestId("tetromino-place");
+
+  await expect(page.getByText("0 pts", { exact: true })).toBeVisible();
+  await grille.click();
+
+  await expect(casesPlacees).toHaveCount(4);
+  await expect(page.getByText("1 pts", { exact: true })).toBeVisible();
+
+  await grille.click({ position: { x: 16, y: 16 } });
+
+  await expect(casesPlacees).toHaveCount(4);
+  await expect(page.getByText("1 pts", { exact: true })).toBeVisible();
+});

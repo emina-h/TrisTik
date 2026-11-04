@@ -75,19 +75,22 @@ describe("tournerForme", () => {
     }
   });
 
-  it("ne change pas l'apparence du carré O", () => {
+  it("fait pivoter les cellules du carré O sans changer son empreinte", () => {
     // Arrange
     const formeInitiale = FORMES.O;
 
     // Act
-    const formesTournees = [-5, -1, 0, 1, 2, 3, 4, 5].map((rotation) =>
-      tournerForme("O", rotation),
-    );
+    const formeTournee = tournerForme("O", 1);
 
     // Assert
-    for (const cellules of formesTournees) {
-      expect(cellules).toEqual(formeInitiale);
-    }
+    expect(formeTournee).toEqual([
+      { colonne: 1, ligne: 0 },
+      { colonne: 1, ligne: 1 },
+      { colonne: 0, ligne: 0 },
+      { colonne: 0, ligne: 1 },
+    ]);
+    expect(formeTournee.map(({ colonne, ligne }) => `${colonne},${ligne}`).sort())
+      .toEqual(formeInitiale.map(({ colonne, ligne }) => `${colonne},${ligne}`).sort());
   });
 });
 
