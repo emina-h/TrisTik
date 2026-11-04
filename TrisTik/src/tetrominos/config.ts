@@ -86,11 +86,6 @@ export function tournerForme(
 
   const nombreRotations = ((rotation % 4) + 4) % 4;
 
-  // Le carré O ne change pas d'apparence en tournant.
-  if (type === "O") {
-    return cellules;
-  }
-
   for (let i = 0; i < nombreRotations; i++) {
     cellules = cellules.map((cellule) => ({
       colonne: -cellule.ligne,

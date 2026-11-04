@@ -1,15 +1,28 @@
 
 import ApercuTetromino from "./ApercuTetrominos.tsx";
-import { NOMS_TETROMINOS } from "../tetrominos/config.ts";
-import type { Tetromino } from "../tetrominos/types.ts";
+
+import {
+  NOMS_TETROMINOS,
+} from "../tetrominos/config.ts";
+
+import type {
+  Tetromino,
+} from "../tetrominos/types.ts";
+
+import type { ResultatScore } from "../tetrominos/score.ts";
 
 interface ProprietesPanneau {
   prochains: Tetromino[];
   rotation: number;
   nombrePlaces: number;
+  scoreTotal: number;
+  dernierScore: ResultatScore | null;
+
   onTournerHoraire: () => void;
   onTournerAntihoraire: () => void;
   onReinitialiser: () => void;
+
+  partieTerminee: boolean;
 }
 
 export default function PanneauTetrominos({
@@ -18,6 +31,9 @@ export default function PanneauTetrominos({
   onTournerHoraire,
   onTournerAntihoraire,
   onReinitialiser,
+  partieTerminee,
+  scoreTotal,
+  dernierScore,
 }: ProprietesPanneau) {
   const tetrominoActuel = prochains[0];
   const tetrominosSuivants = prochains.slice(1, 4);
@@ -44,10 +60,47 @@ export default function PanneauTetrominos({
         <h2 style={{ margin: "0 0 6px", fontSize: 18 }}>
           Tétrominos
         </h2>
+
         <p style={{ margin: 0, fontSize: 13, color: "#a9b8ae" }}>
-          Place les blocs dans l'ordre
+          Place les blocs dans l'ordre.
+        </p>
+
+        <p
+          style={{
+            margin: "8px 0 0",
+            fontSize: 12,
+            color: "#a9b8ae",
+          }}
+        >
+          Les contours verts indiquent les placements
+          valides. Ils changent après chaque rotation.
         </p>
       </div>
+
+      {partieTerminee && (
+        <div
+          role="alert"
+          style={{
+            padding: 12,
+            background: "#5b2525",
+            border: "1px solid #ef4444",
+            borderRadius: 8,
+            color: "#fecaca",
+          }}
+        >
+          <strong>Partie terminée !</strong>
+
+          <p
+            style={{
+              margin: "6px 0 0",
+              fontSize: 13,
+            }}
+          >
+            Aucun placement valide n'est disponible,
+            même après rotation du tétromino.
+          </p>
+        </div>
+      )}
 
       {tetrominoActuel && (
         <div
@@ -61,9 +114,15 @@ export default function PanneauTetrominos({
             background: "#2d493f",
             border: "2px solid #b4e6c7",
             borderRadius: 8,
+            opacity: partieTerminee ? 0.5 : 1,
           }}
         >
-          <div style={{ fontWeight: 600, fontSize: 13 }}>
+          <div
+            style={{
+              fontWeight: 600,
+              fontSize: 13,
+            }}
+          >
             Tétromino actuel
           </div>
 
@@ -74,7 +133,12 @@ export default function PanneauTetrominos({
             taille={24}
           />
 
-          <div style={{ fontWeight: 600, fontSize: 13 }}>
+          <div
+            style={{
+              fontWeight: 600,
+              fontSize: 13,
+            }}
+          >
             {NOMS_TETROMINOS[tetrominoActuel.type]}
           </div>
         </div>
@@ -88,7 +152,12 @@ export default function PanneauTetrominos({
           borderRadius: 8,
         }}
       >
-        <h3 style={{ margin: "0 0 12px", fontSize: 15 }}>
+        <h3
+          style={{
+            margin: "0 0 12px",
+            fontSize: 15,
+          }}
+        >
           Tétrominos suivants
         </h3>
 
@@ -140,21 +209,109 @@ export default function PanneauTetrominos({
         </div>
       </div>
 
+      {/* AFFICHAGE DU SCORE */}
+      <div
+        style={{
+          padding: 12,
+          background: "#192b25",
+          border: "1px solid #40584d",
+          borderRadius: 8,
+        }}
+      >
+        <h3 style={{ margin: "0 0 8px", fontSize: 15 }}>
+          Score de la partie
+        </h3>
+
+        <div
+          style={{
+            fontSize: 28,
+            fontWeight: 700,
+            color: "#b4e6c7",
+            marginBottom: 12,
+          }}
+        >
+          {scoreTotal} pts
+        </div>
+
+        <div
+          style={{
+            borderTop: "1px solid #40584d",
+            paddingTop: 10,
+            fontSize: 12,
+            color: "#a9b8ae",
+          }}
+        >
+          <p style={{ margin: "4px 0" }}>
+            Dernière pièce posée
+          </p>
+
+          {dernierScore ? (
+            <>
+              <div style={{ display: "flex", justifyContent: "space-between" }}>
+                <span>Pose</span>
+                <strong>+{dernierScore.pointsPose}</strong>
+              </div>
+
+              <div style={{ display: "flex", justifyContent: "space-between" }}>
+                <span>Contacts identiques</span>
+                <strong>+{dernierScore.aretesIdentiques}</strong>
+              </div>
+
+              <div style={{ display: "flex", justifyContent: "space-between" }}>
+                <span>Bonus placement parfait</span>
+                <strong>+{dernierScore.bonusParfait}</strong>
+              </div>
+
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  marginTop: 8,
+                  paddingTop: 8,
+                  borderTop: "1px solid #40584d",
+                  color: "#b4e6c7",
+                  fontSize: 14,
+                }}
+              >
+                <strong>Points gagnés</strong>
+                <strong>+{dernierScore.total}</strong>
+              </div>
+
+              <p style={{ margin: "8px 0 0", fontSize: 11 }}>
+                {dernierScore.aretesIdentiques} / {dernierScore.nombreAretes} arêtes correspondantes
+              </p>
+            </>
+          ) : (
+            <p style={{ margin: 0 }}>
+              Aucun tétromino posé.
+            </p>
+          )}
+        </div>
+      </div>
+      {/* FIN AFFICHAGE DU SCORE */}
+
       <div>
-        <p style={{ fontSize: 13, margin: "0 0 8px" }}>
+        <p
+          style={{
+            fontSize: 13,
+            margin: "0 0 8px",
+          }}
+        >
           Rotation du bloc actuel
         </p>
 
         <div style={{ display: "flex", gap: 8 }}>
           <button
             type="button"
+            disabled={partieTerminee}
             onClick={onTournerAntihoraire}
             aria-label="Tourner dans le sens antihoraire"
             title="Tourner dans le sens antihoraire"
             style={{
               flex: 1,
               padding: "10px 4px",
-              cursor: "pointer",
+              cursor: partieTerminee ? "not-allowed" : "pointer",
+              opacity: partieTerminee ? 0.5 : 1,
             }}
           >
             ↺ Antihoraire
@@ -162,13 +319,15 @@ export default function PanneauTetrominos({
 
           <button
             type="button"
+            disabled={partieTerminee}
             onClick={onTournerHoraire}
             aria-label="Tourner dans le sens horaire"
             title="Tourner dans le sens horaire"
             style={{
               flex: 1,
               padding: "10px 4px",
-              cursor: "pointer",
+              cursor: partieTerminee ? "not-allowed" : "pointer",
+              opacity: partieTerminee ? 0.5 : 1,
             }}
           >
             ↻ Horaire

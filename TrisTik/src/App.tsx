@@ -1,47 +1,100 @@
+
 import { useCallback, useEffect, useState } from "react";
+
 import Grille from "./components/Grille.tsx";
 import PanneauTetrominos from "./components/PanneauTetrominos.tsx";
 import TetrominosPlaces from "./components/TetrominosPlaces.tsx";
 import ApercuPlacement from "./components/ApercuPlacement.tsx";
+import PlacementsValides from "./components/PlacementsValides.tsx";
+
 import type { CaseDeGrille } from "./grid/types.tsx";
-import { stylePage, styleTitre, styleTexteAide } from "./grid/styles.ts";
+import {
+  calculerScorePlacement,
+} from "./tetrominos/score.ts";
+
+import type {
+  ResultatScore,
+} from "./tetrominos/score.ts";
+
+import {
+  stylePage,
+  styleTitre,
+  styleTexteAide,
+} from "./grid/styles.ts";
+
 import {
   creerFileTetrominos,
   creerTetromino,
-  tournerFormeAncree,
 } from "./tetrominos/config.ts";
+
 import type {
   TetrominoPlace,
 } from "./tetrominos/types.ts";
 
-export default function App() {
-  const [prochains, setProchains] = useState(() => creerFileTetrominos(4));
+import {
+  verifierPlacement,
+  existeUnPlacementPossible,
+} from "./tetrominos/placement.ts";
 
+export default function App() {
+  // File des tétrominos : actuel + trois suivants.
+  const [prochains, setProchains] = useState(
+    () => creerFileTetrominos(4),
+  );
+
+  // Rotation du tétromino actuel.
   const [rotation, setRotation] = useState(0);
 
-  const [tetrominosPlaces, setTetrominosPlaces] = useState<
-    TetrominoPlace[]
-  >([]);
+  // Tétrominos déjà placés sur la grille.
+  const [tetrominosPlaces, setTetrominosPlaces] =
+    useState<TetrominoPlace[]>([]);
 
-  // Le premier bloc de la file est toujours celui à placer.
+  const [scoreTotal, setScoreTotal] = useState(0);
+
+  const [dernierScore, setDernierScore] =
+    useState<ResultatScore | null>(null);
+
+  // Le premier élément de la file est toujours le tétromino actuel.
   const tetrominoSelectionne = prochains[0] ?? null;
 
+  // Vérification de la fin de partie.
+  // Les quatre rotations sont examinées.
+  const partieTerminee =
+    tetrominoSelectionne !== null &&
+    !existeUnPlacementPossible(
+      tetrominoSelectionne,
+      tetrominosPlaces,
+    );
+
+  // Rotation horaire.
   const tournerHoraire = useCallback(() => {
-    setRotation((ancienneRotation) => (ancienneRotation + 1) % 4);
+    setRotation((ancienneRotation) => (
+      ancienneRotation + 1
+    ) % 4);
   }, []);
 
+  // Rotation antihoraire.
   const tournerAntihoraire = useCallback(() => {
-    setRotation((ancienneRotation) => (ancienneRotation + 3) % 4);
+    setRotation((ancienneRotation) => (
+      ancienneRotation + 3
+    ) % 4);
   }, []);
 
+  // Gestion des raccourcis clavier.
   useEffect(() => {
-    function gererToucheClavier(evenement: KeyboardEvent) {
+    function gererToucheClavier(
+      evenement: KeyboardEvent,
+    ) {
       const cible = evenement.target;
 
       if (
         cible instanceof HTMLElement &&
-        (cible.isContentEditable ||
-          ["INPUT", "TEXTAREA", "SELECT"].includes(cible.tagName))
+        (
+          cible.isContentEditable ||
+          ["INPUT", "TEXTAREA", "SELECT"].includes(
+            cible.tagName,
+          )
+        )
       ) {
         return;
       }
@@ -57,51 +110,54 @@ export default function App() {
       }
     }
 
-    window.addEventListener("keydown", gererToucheClavier);
+    window.addEventListener(
+      "keydown",
+      gererToucheClavier,
+    );
 
     return () => {
-      window.removeEventListener("keydown", gererToucheClavier);
+      window.removeEventListener(
+        "keydown",
+        gererToucheClavier,
+      );
     };
-  }, [tournerHoraire, tournerAntihoraire]);
+  }, [
+    tournerHoraire,
+    tournerAntihoraire,
+  ]);
+
+  /**
+   * Place le tétromino sur la grille.
+   */
 
   const placerTetromino = (caseCible: CaseDeGrille) => {
     if (!tetrominoSelectionne) {
       return;
     }
 
-    const cellules = tournerFormeAncree(
-      tetrominoSelectionne.type,
-      rotation,
-    );
-
-    const casesOccupees = new Set<string>();
-
-    for (const place of tetrominosPlaces) {
-      for (
-        const cellule of tournerFormeAncree(
-          place.type,
-          place.rotation,
-        )
-      ) {
-        const colonne =
-          place.origine.numeroColonne + cellule.colonne;
-        const ligne =
-          place.origine.numeroLigne + cellule.ligne;
-
-        casesOccupees.add(`${colonne},${ligne}`);
-      }
-    }
-
-    const placementValide = cellules.every((cellule) => {
-      const colonne = caseCible.numeroColonne + cellule.colonne;
-      const ligne = caseCible.numeroLigne + cellule.ligne;
-
-      return !casesOccupees.has(`${colonne},${ligne}`);
-    });
-
-    if (!placementValide) {
+    if (
+      partieTerminee ||
+      !verifierPlacement(
+        tetrominoSelectionne,
+        rotation,
+        caseCible,
+        tetrominosPlaces,
+      )
+    ) {
       return;
     }
+
+    // Calcul du score avant d'ajouter la nouvelle pièce.
+    const resultatScore = calculerScorePlacement(
+      tetrominoSelectionne,
+      rotation,
+      caseCible,
+      tetrominosPlaces,
+    );
+
+    // Mise à jour du score total et du dernier placement.
+    setScoreTotal((ancienScore) => ancienScore + resultatScore.total);
+    setDernierScore(resultatScore);
 
     const nouveauTetrominoPlace: TetrominoPlace = {
       id: tetrominoSelectionne.id,
@@ -125,15 +181,24 @@ export default function App() {
     setRotation(0);
   };
 
+
+  /**
+   * Réinitialisation complète de la partie.
+   */
   const reinitialiser = () => {
     setTetrominosPlaces([]);
-    setProchains(creerFileTetrominos(3));
+    setProchains(creerFileTetrominos(4));
     setRotation(0);
+
+    setScoreTotal(0);
+    setDernierScore(null);
   };
 
   return (
     <div style={stylePage}>
-      <h1 style={styleTitre}>TrisTik</h1>
+      <h1 style={styleTitre}>
+        TrisTik
+      </h1>
 
       <div
         style={{
@@ -148,6 +213,7 @@ export default function App() {
           minWidth: 0,
         }}
       >
+        {/* Zone principale : grille */}
         <div
           style={{
             flex: 1,
@@ -156,11 +222,22 @@ export default function App() {
             height: "100%",
           }}
         >
-          <Grille onPlacerTetromino={placerTetromino}>
+          <Grille
+            onPlacerTetromino={placerTetromino}
+          >
+            {/* Tétrominos déjà placés */}
             <TetrominosPlaces
               tetrominos={tetrominosPlaces}
             />
 
+            {/* Positions autorisées sur la grille */}
+            <PlacementsValides
+              tetromino={tetrominoSelectionne}
+              rotation={rotation}
+              places={tetrominosPlaces}
+            />
+
+            {/* Aperçu sous le curseur */}
             <ApercuPlacement
               tetromino={tetrominoSelectionne}
               rotation={rotation}
@@ -169,6 +246,7 @@ export default function App() {
           </Grille>
         </div>
 
+        {/* Panneau latéral */}
         <PanneauTetrominos
           prochains={prochains}
           rotation={rotation}
@@ -176,6 +254,9 @@ export default function App() {
           onTournerHoraire={tournerHoraire}
           onTournerAntihoraire={tournerAntihoraire}
           onReinitialiser={reinitialiser}
+          partieTerminee={partieTerminee}
+          scoreTotal={scoreTotal}
+          dernierScore={dernierScore}
         />
       </div>
 
