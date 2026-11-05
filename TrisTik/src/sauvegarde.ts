@@ -2,9 +2,9 @@ import type {
   Tetromino,
   TetrominoPlace,
   TypeTetromino,
-} from "./types.ts";
-import type { Biome } from "../biomes/config.ts";
-import type { ResultatScore } from "./score.ts";
+} from "./tetrominos/types.ts";
+import type { Biome } from "./biomes/config.ts";
+import type { ResultatScore } from "./tetrominos/score.ts";
 
 export interface Sauvegarde {
   version: 1;

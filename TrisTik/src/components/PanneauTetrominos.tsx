@@ -28,7 +28,7 @@ interface ProprietesPanneau {
 
   partieTerminee: boolean;
 }
-
+// todo : diviser le panneau en plusieurs composants
 export default function PanneauTetrominos({
   prochains,
   rotation,

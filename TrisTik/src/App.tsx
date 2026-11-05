@@ -39,7 +39,7 @@ import {
 import {
   creerSauvegarde,
   verifierSauvegarde,
-} from "./tetrominos/sauvegarde.ts";
+} from "./sauvegarde.ts";
 
 export default function App() {
   // File des tétrominos : actuel + trois suivants.
