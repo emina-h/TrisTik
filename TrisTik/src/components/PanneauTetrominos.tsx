@@ -11,12 +11,16 @@ import type {
 
 import type { ResultatScore } from "../tetrominos/score.ts";
 
+import { useRef } from "react";
+
 interface ProprietesPanneau {
   prochains: Tetromino[];
   rotation: number;
   nombrePlaces: number;
   scoreTotal: number;
   dernierScore: ResultatScore | null;
+  onExporter: () => void;
+  onImporter: (fichier: File) => Promise<void>;
 
   onTournerHoraire: () => void;
   onTournerAntihoraire: () => void;
@@ -34,9 +38,12 @@ export default function PanneauTetrominos({
   partieTerminee,
   scoreTotal,
   dernierScore,
+  onExporter,
+  onImporter,
 }: ProprietesPanneau) {
   const tetrominoActuel = prochains[0];
   const tetrominosSuivants = prochains.slice(1, 4);
+  const fichierRef = useRef<HTMLInputElement>(null);
 
   return (
     <aside
@@ -333,6 +340,55 @@ export default function PanneauTetrominos({
             ↻ Horaire
           </button>
         </div>
+      </div>
+
+      {/* Import et export de partie */}
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 8,
+          marginTop: 12,
+        }}
+      >
+        <button
+          type="button"
+          onClick={onExporter}
+          style={{
+            padding: "10px 12px",
+            cursor: "pointer",
+          }}
+        >
+          Exporter la partie
+        </button>
+
+        <button
+          type="button"
+          onClick={() => fichierRef.current?.click()}
+          style={{
+            padding: "10px 12px",
+            cursor: "pointer",
+          }}
+        >
+          Importer une partie
+        </button>
+
+        <input
+          ref={fichierRef}
+          type="file"
+          accept=".json,application/json"
+          hidden
+          onChange={(evenement) => {
+            const fichier = evenement.target.files?.[0];
+
+            if (fichier) {
+              void onImporter(fichier);
+            }
+
+            // Permet de sélectionner à nouveau le même fichier.
+            evenement.target.value = "";
+          }}
+        />
       </div>
 
       <button
