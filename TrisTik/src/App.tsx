@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from "react";
 
 import Grille from "./components/Grille.tsx";
@@ -8,6 +7,7 @@ import ApercuPlacement from "./components/ApercuPlacement.tsx";
 import PlacementsValides from "./components/PlacementsValides.tsx";
 
 import type { CaseDeGrille } from "./grid/types.tsx";
+
 import {
   calculerScorePlacement,
 } from "./tetrominos/score.ts";
@@ -36,6 +36,11 @@ import {
   existeUnPlacementPossible,
 } from "./tetrominos/placement.ts";
 
+import {
+  creerSauvegarde,
+  verifierSauvegarde,
+} from "./sauvegarde.ts";
+
 export default function App() {
   // File des tétrominos : actuel + trois suivants.
   const [prochains, setProchains] = useState(
@@ -58,7 +63,6 @@ export default function App() {
   const tetrominoSelectionne = prochains[0] ?? null;
 
   // Vérification de la fin de partie.
-  // Les quatre rotations sont examinées.
   const partieTerminee =
     tetrominoSelectionne !== null &&
     !existeUnPlacementPossible(
@@ -69,16 +73,92 @@ export default function App() {
   // Rotation horaire.
   const tournerHoraire = useCallback(() => {
     setRotation((ancienneRotation) => (
-      ancienneRotation + 1
-    ) % 4);
+      (ancienneRotation + 1) % 4
+    ));
   }, []);
 
   // Rotation antihoraire.
   const tournerAntihoraire = useCallback(() => {
     setRotation((ancienneRotation) => (
-      ancienneRotation + 3
-    ) % 4);
+      (ancienneRotation + 3) % 4
+    ));
   }, []);
+
+  /**
+   * Export de la partie actuelle dans un fichier JSON.
+   */
+  const exporterPartie = () => {
+    const nomSaisi = window.prompt(
+      "Nom du fichier de sauvegarde :",
+      "sauvegarde-tristik",
+    );
+
+    if (nomSaisi === null) {
+      return;
+    }
+
+    const nomFichier = nomSaisi.trim();
+
+    if (nomFichier.length === 0) {
+      window.alert("Le nom du fichier ne peut pas être vide.");
+      return;
+    }
+
+    const sauvegarde = creerSauvegarde(
+      prochains,
+      rotation,
+      tetrominosPlaces,
+      scoreTotal,
+      dernierScore,
+    );
+
+    const contenu = JSON.stringify(sauvegarde, null, 2);
+
+    const fichier = new Blob(
+      [contenu],
+      { type: "application/json" },
+    );
+
+    const url = URL.createObjectURL(fichier);
+    const lien = document.createElement("a");
+
+    lien.href = url;
+    lien.download = `${nomFichier.replace(/\.json$/i, "")}.json`;
+
+    document.body.appendChild(lien);
+    lien.click();
+    document.body.removeChild(lien);
+
+    URL.revokeObjectURL(url);
+  };
+
+  /**
+   * Import d'une partie depuis un fichier JSON.
+   */
+  const importerPartie = async (fichier: File) => {
+    try {
+      const contenu = await fichier.text();
+      const donnees: unknown = JSON.parse(contenu);
+
+      if (!verifierSauvegarde(donnees)) {
+        window.alert(
+          "Ce fichier ne correspond pas à une sauvegarde TrisTik valide.",
+        );
+        return;
+      }
+
+      // Restaurer toutes les données de la partie.
+      setProchains(donnees.prochains);
+      setRotation(donnees.rotation);
+      setTetrominosPlaces(donnees.tetrominosPlaces);
+      setScoreTotal(donnees.scoreTotal);
+      setDernierScore(donnees.dernierScore);
+    } catch {
+      window.alert(
+        "Impossible de lire ce fichier JSON.",
+      );
+    }
+  };
 
   // Gestion des raccourcis clavier.
   useEffect(() => {
@@ -129,7 +209,6 @@ export default function App() {
   /**
    * Place le tétromino sur la grille.
    */
-
   const placerTetromino = (caseCible: CaseDeGrille) => {
     if (!tetrominoSelectionne) {
       return;
@@ -156,7 +235,9 @@ export default function App() {
     );
 
     // Mise à jour du score total et du dernier placement.
-    setScoreTotal((ancienScore) => ancienScore + resultatScore.total);
+    setScoreTotal(
+      (ancienScore) => ancienScore + resultatScore.total,
+    );
     setDernierScore(resultatScore);
 
     const nouveauTetrominoPlace: TetrominoPlace = {
@@ -181,7 +262,6 @@ export default function App() {
     setRotation(0);
   };
 
-
   /**
    * Réinitialisation complète de la partie.
    */
@@ -189,7 +269,6 @@ export default function App() {
     setTetrominosPlaces([]);
     setProchains(creerFileTetrominos(4));
     setRotation(0);
-
     setScoreTotal(0);
     setDernierScore(null);
   };
@@ -254,6 +333,8 @@ export default function App() {
           onTournerHoraire={tournerHoraire}
           onTournerAntihoraire={tournerAntihoraire}
           onReinitialiser={reinitialiser}
+          onExporter={exporterPartie}
+          onImporter={importerPartie}
           partieTerminee={partieTerminee}
           scoreTotal={scoreTotal}
           dernierScore={dernierScore}
