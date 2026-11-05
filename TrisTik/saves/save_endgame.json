@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "dateSauvegarde": "2026-11-05T20:52:20.703Z",
+  "prochains": [
+    {
+      "id": "cefd9df3-c417-4381-89e2-5b4a2632241c",
+      "type": "J",
+      "biomes": [
+        "bleu",
+        "bleu",
+        "bleu",
+        "bleu"
+      ]
+    },
+    {
+      "id": "9afd3ba3-df7e-4478-b2a9-a66c78a761fc",
+      "type": "O",
+      "biomes": [
+        "rouge",
+        "noir",
+        "vert",
+        "jaune"
+      ]
+    },
+    {
+      "id": "5d2f0575-8651-4272-a31e-d079d07369eb",
+      "type": "Z",
+      "biomes": [
+        "jaune",
+        "rouge",
+        "rouge",
+        "jaune"
+      ]
+    },
+    {
+      "id": "5552d116-3ec5-4a86-9535-3cc0da5801fe",
+      "type": "S",
+      "biomes": [
+        "rouge",
+        "noir",
+        "noir",
+        "rouge"
+      ]
+    }
+  ],
+  "rotation": 0,
+  "tetrominosPlaces": [],
+  "scoreTotal": 0,
+  "dernierScore": null
+}
