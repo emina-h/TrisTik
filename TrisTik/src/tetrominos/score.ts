@@ -12,15 +12,108 @@ export interface ResultatScore {
   total: number;
 }
 
+interface BlocOccupe {
+  biome: Biome;
+  id: string;
+}
+
+interface CelluleAvecBiome {
+  colonne: number;
+  ligne: number;
+  biome: Biome;
+}
+
+const directions = [
+  [0, -1],
+  [1, 0],
+  [0, 1],
+  [-1, 0],
+] as const;
+
+/**
+ * Vérifie si le contour complet d'une pièce est fermé.
+ * Chaque cellule extérieure est examinée une seule fois.
+ */
+function verifierContourFerme(
+  forme: CelluleAvecBiome[],
+  occupation: Map<string, BlocOccupe>,
+  idCentral: string,
+  candidat: Map<string, Biome>,
+): boolean {
+  const cellulesCentrales = new Set(
+    forme.map(
+      (cellule) => `${cellule.colonne},${cellule.ligne}`,
+    ),
+  );
+
+  // Associer chaque cellule extérieure aux biomes
+  // des cellules centrales qu'elle touche.
+  const contour = new Map<string, Set<Biome>>();
+
+  for (const cellule of forme) {
+    for (const [dx, dy] of directions) {
+      const colonne = cellule.colonne + dx;
+      const ligne = cellule.ligne + dy;
+      const cle = `${colonne},${ligne}`;
+
+      // Ignorer les contacts internes à la pièce centrale.
+      if (cellulesCentrales.has(cle)) {
+        continue;
+      }
+
+      if (!contour.has(cle)) {
+        contour.set(cle, new Set<Biome>());
+      }
+
+      contour.get(cle)!.add(cellule.biome);
+    }
+  }
+
+  if (contour.size === 0) {
+    return false;
+  }
+
+
+  // Vérifier chaque cellule extérieure unique.
+  for (const [cle, biomesAttendus] of contour) {
+    const voisinExistant = occupation.get(cle);
+    const voisinNouveau = candidat.get(cle);
+
+    let biomeVoisin: Biome | undefined;
+
+    if (
+      voisinExistant !== undefined &&
+      voisinExistant.id !== idCentral
+    ) {
+      biomeVoisin = voisinExistant.biome;
+    } else if (voisinNouveau !== undefined) {
+      biomeVoisin = voisinNouveau;
+    }
+
+    // Une cellule extérieure doit être occupée.
+    if (biomeVoisin === undefined) {
+      return false;
+    }
+
+    // Son biome doit correspondre à au moins une
+    // des cellules centrales qu'elle touche.
+    if (!biomesAttendus.has(biomeVoisin)) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
 export function calculerScorePlacement(
   tetromino: Tetromino,
   rotation: number,
   origine: CaseDeGrille,
   places: TetrominoPlace[],
 ): ResultatScore {
-  const occupation = new Map<string, Biome>();
+  const occupation = new Map<string, BlocOccupe>();
 
-  // Enregistrer les blocs déjà placés.
+  // Enregistrer toutes les cellules déjà placées.
   for (const place of places) {
     const forme = tournerFormeAncree(place.type, place.rotation);
 
@@ -28,123 +121,92 @@ export function calculerScorePlacement(
       const colonne = place.origine.numeroColonne + cellule.colonne;
       const ligne = place.origine.numeroLigne + cellule.ligne;
 
-      occupation.set(
-        `${colonne},${ligne}`,
-        place.biomes[index] ?? "bleu",
-      );
+      occupation.set(`${colonne},${ligne}`, {
+        biome: place.biomes[index] ?? "bleu",
+        id: place.id,
+      });
     });
   }
 
-  const formeCandidate = tournerFormeAncree(
-    tetromino.type,
-    rotation,
-  );
+  const formeCandidate = tournerFormeAncree(tetromino.type, rotation);
 
-  const directions = [
-    [0, -1],
-    [1, 0],
-    [0, 1],
-    [-1, 0],
-  ] as const;
+  // Construire les cellules de la nouvelle pièce.
+  const candidat = new Map<string, Biome>();
 
+  const cellulesCandidates: CelluleAvecBiome[] =
+    formeCandidate.map((cellule, index) => {
+      const colonne = origine.numeroColonne + cellule.colonne;
+      const ligne = origine.numeroLigne + cellule.ligne;
+      const biome = tetromino.biomes[index] ?? "bleu";
+
+      candidat.set(`${colonne},${ligne}`, biome);
+
+      return { colonne, ligne, biome };
+    });
+
+  // Calculer les contacts avec les pièces déjà placées.
   let aretesIdentiques = 0;
   let nombreAretes = 0;
 
-  // Construire les cellules de la pièce candidate.
-  const candidat = new Map<string, Biome>();
-
-  formeCandidate.forEach((cellule, index) => {
-    const colonne = origine.numeroColonne + cellule.colonne;
-    const ligne = origine.numeroLigne + cellule.ligne;
-
-    candidat.set(
-      `${colonne},${ligne}`,
-      tetromino.biomes[index] ?? "bleu",
-    );
-  });
-
-  // Comparer les contacts avec les pièces déjà placées.
-  for (const [cle, biomeActuel] of candidat) {
-    const [colonne, ligne] = cle.split(",").map(Number);
-
+  for (const cellule of cellulesCandidates) {
     for (const [dx, dy] of directions) {
-      const cleVoisine = `${colonne + dx},${ligne + dy}`;
-      const biomeVoisin = occupation.get(cleVoisine);
+      const cleVoisine =
+        `${cellule.colonne + dx},${cellule.ligne + dy}`;
 
-      if (biomeVoisin !== undefined) {
+      const voisin = occupation.get(cleVoisine);
+
+      if (voisin !== undefined) {
         nombreAretes++;
 
-        if (biomeActuel === biomeVoisin) {
+        if (cellule.biome === voisin.biome) {
           aretesIdentiques++;
         }
       }
     }
   }
 
-  const nombrePiecesCompletees = places.filter((place) => {
-    const formePlacee = tournerFormeAncree(place.type, place.rotation);
-    const cellulesPlacees = new Map<string, Biome>();
+  // SCÉNARIO 1 :
+  // La nouvelle pièce est la pièce centrale posée en dernier.
+  const fermetureNouvellePiece = verifierContourFerme(
+    cellulesCandidates,
+    occupation,
+    tetromino.id,
+    candidat,
+  );
 
-    formePlacee.forEach((cellule, index) => {
-      const colonne = place.origine.numeroColonne + cellule.colonne;
-      const ligne = place.origine.numeroLigne + cellule.ligne;
-      cellulesPlacees.set(
-        `${colonne},${ligne}`,
-        place.biomes[index] ?? "bleu",
-      );
-    });
+  // SCÉNARIO 2 :
+  // Une pièce déjà posée est la pièce centrale.
+  let fermeturePieceExistante = false;
 
-    let toucheParCandidat = false;
+  for (const place of places) {
+    const forme = tournerFormeAncree(place.type, place.rotation);
 
-    for (const [cle, biomeActuel] of cellulesPlacees) {
-      const [colonne, ligne] = cle.split(",").map(Number);
+    const cellulesCentrales: CelluleAvecBiome[] =
+      forme.map((cellule, index) => ({
+        colonne: place.origine.numeroColonne + cellule.colonne,
+        ligne: place.origine.numeroLigne + cellule.ligne,
+        biome: place.biomes[index] ?? "bleu",
+      }));
 
-      for (const [dx, dy] of directions) {
-        const cleVoisine = `${colonne + dx},${ligne + dy}`;
-
-        if (cellulesPlacees.has(cleVoisine)) {
-          continue;
-        }
-
-        const biomeCandidat = candidat.get(cleVoisine);
-        const biomeContact = biomeCandidat ?? occupation.get(cleVoisine);
-
-        if (biomeCandidat !== undefined) {
-          toucheParCandidat = true;
-        }
-
-        if (biomeContact === undefined || biomeContact !== biomeActuel) {
-          return false;
-        }
-      }
+    if (
+      verifierContourFerme(
+        cellulesCentrales,
+        occupation,
+        place.id,
+        candidat,
+      )
+    ) {
+      fermeturePieceExistante = true;
+      break;
     }
+  }
 
-    return toucheParCandidat;
-  }).length;
-
-  const candidatEstComplete = [...candidat].every(([cle, biomeActuel]) => {
-    const [colonne, ligne] = cle.split(",").map(Number);
-
-    return directions.every(([dx, dy]) => {
-      const cleVoisine = `${colonne + dx},${ligne + dy}`;
-
-      if (candidat.has(cleVoisine)) {
-        return true;
-      }
-
-      const biomeVoisin = occupation.get(cleVoisine);
-      return biomeVoisin !== undefined && biomeVoisin === biomeActuel;
-    });
-  });
-
+  // Un seul bonus de 10 points.
   const bonusParfait =
-    (nombrePiecesCompletees + Number(candidatEstComplete)) * 10;
+    fermetureNouvellePiece || fermeturePieceExistante ? 10 : 0;
 
-  // 1 point pour la pièce posée.
   const pointsPose = 1;
-
-  // 1 point par contact, plus 1 point si les biomes sont identiques.
-  const total = pointsPose + nombreAretes + aretesIdentiques + bonusParfait;
+  const total = pointsPose + aretesIdentiques + bonusParfait;
 
   return {
     pointsPose,
