@@ -176,7 +176,7 @@ export function calculerScorePlacement(
 
   // SCÉNARIO 2 :
   // Une pièce déjà posée est la pièce centrale.
-  let fermeturePieceExistante = false;
+  let nombreFermeturesPiecesExistantes = 0;
 
   for (const place of places) {
     const forme = tournerFormeAncree(place.type, place.rotation);
@@ -188,22 +188,27 @@ export function calculerScorePlacement(
         biome: place.biomes[index] ?? "bleu",
       }));
 
-    if (
-      verifierContourFerme(
-        cellulesCentrales,
-        occupation,
-        place.id,
-        candidat,
-      )
-    ) {
-      fermeturePieceExistante = true;
-      break;
+    const etaitDejaFermee = verifierContourFerme(
+      cellulesCentrales,
+      occupation,
+      place.id,
+      new Map<string, Biome>(),
+    );
+    const estFermee = verifierContourFerme(
+      cellulesCentrales,
+      occupation,
+      place.id,
+      candidat,
+    );
+
+    if (!etaitDejaFermee && estFermee) {
+      nombreFermeturesPiecesExistantes++;
     }
   }
 
-  // Un seul bonus de 10 points.
-  const bonusParfait =
-    fermetureNouvellePiece || fermeturePieceExistante ? 10 : 0;
+  const nombrePiecesCompletes =
+    nombreFermeturesPiecesExistantes + (fermetureNouvellePiece ? 1 : 0);
+  const bonusParfait = nombrePiecesCompletes * 10;
 
   const pointsPose = 1;
   const total = pointsPose + aretesIdentiques + bonusParfait;
