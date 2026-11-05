@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "dateSauvegarde": "2026-11-05T23:13:57.335Z",
+  "prochains": [
+    {
+      "id": "ec5d7ec4-b8f6-4e7b-aae4-677d3a799489",
+      "type": "S",
+      "biomes": [
+        "rouge",
+        "vert",
+        "vert",
+        "rouge"
+      ]
+    },
+    {
+      "id": "36448c9b-4191-4a21-8e68-ac1eaf6ff792",
+      "type": "T",
+      "biomes": [
+        "noir",
+        "noir",
+        "noir",
+        "noir"
+      ]
+    },
+    {
+      "id": "368882e9-fa18-4131-aa90-522cf089be77",
+      "type": "T",
+      "biomes": [
+        "jaune",
+        "jaune",
+        "noir",
+        "noir"
+      ]
+    },
+    {
+      "id": "3bb2e757-c15b-476e-98bc-afe70c74fa5b",
+      "type": "L",
+      "biomes": [
+        "rouge",
+        "rouge",
+        "rouge",
+        "rouge"
+      ]
+    }
+  ],
+  "rotation": 0,
+  "tetrominosPlaces": [
+    {
+      "id": "aece7b18-42bd-49a0-8dda-dd13935e3f64",
+      "type": "L",
+      "biomes": [
+        "vert",
+        "vert",
+        "vert",
+        "vert"
+      ],
+      "origine": {
+        "numeroColonne": 0,
+        "numeroLigne": -2
+      },
+      "rotation": 0
+    },
+    {
+      "id": "05e1d210-5986-430c-b066-bb7082826736",
+      "type": "L",
+      "biomes": [
+        "jaune",
+        "vert",
+        "rouge",
+        "noir"
+      ],
+      "origine": {
+        "numeroColonne": 3,
+        "numeroLigne": -3
+      },
+      "rotation": 0
+    },
+    {
+      "id": "d7c793ff-d6aa-4b6a-a225-730d64c1cec0",
+      "type": "S",
+      "biomes": [
+        "vert",
+        "vert",
+        "rouge",
+        "vert"
+      ],
+      "origine": {
+        "numeroColonne": -3,
+        "numeroLigne": -2
+      },
+      "rotation": 0
+    },
+    {
+      "id": "fc07b4c5-f0f5-4112-b085-d31691a3967c",
+      "type": "O",
+      "biomes": [
+        "noir",
+        "noir",
+        "jaune",
+        "jaune"
+      ],
+      "origine": {
+        "numeroColonne": -6,
+        "numeroLigne": -1
+      },
+      "rotation": 0
+    },
+    {
+      "id": "b1432fde-cd3c-4dc6-a883-a1e97d04ce81",
+      "type": "L",
+      "biomes": [
+        "rouge",
+        "vert",
+        "vert",
+        "vert"
+      ],
+      "origine": {
+        "numeroColonne": -2,
+        "numeroLigne": 1
+      },
+      "rotation": 2
+    },
+    {
+      "id": "70538af9-4727-4927-8e49-7bdc2d593a72",
+      "type": "J",
+      "biomes": [
+        "vert",
+        "bleu",
+        "rouge",
+        "bleu"
+      ],
+      "origine": {
+        "numeroColonne": -1,
+        "numeroLigne": 3
+      },
+      "rotation": 2
+    },
+    {
+      "id": "58d0b87c-2bc2-493d-99f8-f8b1dd823329",
+      "type": "T",
+      "biomes": [
+        "vert",
+        "jaune",
+        "vert",
+        "jaune"
+      ],
+      "origine": {
+        "numeroColonne": 1,
+        "numeroLigne": -1
+      },
+      "rotation": 0
+    },
+    {
+      "id": "d7500b9c-921b-438e-854a-21a8cc3e9ec4",
+      "type": "L",
+      "biomes": [
+        "jaune",
+        "vert",
+        "jaune",
+        "jaune"
+      ],
+      "origine": {
+        "numeroColonne": -2,
+        "numeroLigne": -4
+      },
+      "rotation": 3
+    },
+    {
+      "id": "4b9c021c-068b-49e5-841f-0e1de44fd4b7",
+      "type": "J",
+      "biomes": [
+        "jaune",
+        "noir",
+        "noir",
+        "jaune"
+      ],
+      "origine": {
+        "numeroColonne": -3,
+        "numeroLigne": -6
+      },
+      "rotation": 0
+    },
+    {
+      "id": "e5f4e2aa-45d9-4a3b-a9d7-6ea9d4b0e939",
+      "type": "O",
+      "biomes": [
+        "jaune",
+        "rouge",
+        "rouge",
+        "jaune"
+      ],
+      "origine": {
+        "numeroColonne": -5,
+        "numeroLigne": -3
+      },
+      "rotation": 0
+    },
+    {
+      "id": "a88d4abc-36aa-4a71-bce3-f56818922194",
+      "type": "O",
+      "biomes": [
+        "jaune",
+        "rouge",
+        "jaune",
+        "jaune"
+      ],
+      "origine": {
+        "numeroColonne": -5,
+        "numeroLigne": -5
+      },
+      "rotation": 0
+    }
+  ],
+  "scoreTotal": 25,
+  "dernierScore": {
+    "pointsPose": 1,
+    "aretesIdentiques": 1,
+    "nombreAretes": 3,
+    "bonusParfait": 0,
+    "total": 2
+  }
+}
