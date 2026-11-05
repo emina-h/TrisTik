@@ -26,7 +26,7 @@ describe("Calcul du score", () => {
     });
   });
 
-  it("donne un point par contact de biomes différents", () => {
+  it("ne compte pas les contacts de biomes différents", () => {
     const existant: TetrominoPlace = {
       id: "existant",
       type: "O",
@@ -50,7 +50,7 @@ describe("Calcul du score", () => {
     expect(resultat.nombreAretes).toBe(2);
     expect(resultat.aretesIdentiques).toBe(0);
     expect(resultat.bonusParfait).toBe(0);
-    expect(resultat.total).toBe(3);
+    expect(resultat.total).toBe(1);
   });
 
   it("ajoute un point par contact de même biome sans bonus si le placement est incomplet", () => {
@@ -77,7 +77,7 @@ describe("Calcul du score", () => {
     expect(resultat.nombreAretes).toBe(2);
     expect(resultat.aretesIdentiques).toBe(1);
     expect(resultat.bonusParfait).toBe(0);
-    expect(resultat.total).toBe(4);
+    expect(resultat.total).toBe(2);
   });
 
   it("n'ajoute pas le bonus si la pièce adjacente n'est pas entièrement entourée", () => {
@@ -104,7 +104,7 @@ describe("Calcul du score", () => {
     expect(resultat.nombreAretes).toBe(2);
     expect(resultat.aretesIdentiques).toBe(2);
     expect(resultat.bonusParfait).toBe(0);
-    expect(resultat.total).toBe(5);
+    expect(resultat.total).toBe(3);
   });
 
   it("ajoute le bonus quand la pose complète les bords d'une pièce adjacente", () => {
@@ -154,7 +154,7 @@ describe("Calcul du score", () => {
     expect(resultat.nombreAretes).toBe(2);
     expect(resultat.aretesIdentiques).toBe(2);
     expect(resultat.bonusParfait).toBe(10);
-    expect(resultat.total).toBe(15);
+    expect(resultat.total).toBe(13);
   });
 
   it("attribue un bonus pour chaque pièce adjacente complétée", () => {
@@ -233,7 +233,7 @@ describe("Calcul du score", () => {
     expect(resultat.nombreAretes).toBe(4);
     expect(resultat.aretesIdentiques).toBe(4);
     expect(resultat.bonusParfait).toBe(20);
-    expect(resultat.total).toBe(29);
+    expect(resultat.total).toBe(25);
   });
 
   it("ajoute aussi le bonus quand la pièce posée est entièrement complétée", () => {
@@ -283,7 +283,7 @@ describe("Calcul du score", () => {
     expect(resultat.nombreAretes).toBe(8);
     expect(resultat.aretesIdentiques).toBe(8);
     expect(resultat.bonusParfait).toBe(10);
-    expect(resultat.total).toBe(27);
+    expect(resultat.total).toBe(19);
   });
 
   it("n'ajoute pas le bonus si un contact de la pièce adjacente a un biome différent", () => {
