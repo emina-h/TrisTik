@@ -5,9 +5,6 @@ import type { TetrominoPlace } from "../tetrominos/types.ts";
 /** Nombre minimal de carrés noirs connectés pour former une région. */
 export const TAILLE_MINIMALE_REGION = 5;
 
-/** Marge (en cases) autour de la zone occupée où une route peut passer. */
-const MARGE_RECHERCHE = 2;
-
 const DIRECTIONS = [
   [0, -1],
   [1, 0],
@@ -184,7 +181,9 @@ function plusCourtsCheminsDepuis(
 
       const biome = biomes.get(cleVoisine);
 
-      if (biome === "rouge" || biome === "bleu") {
+      // Une route ne passe que sur des cases de biome : jamais sur une
+      // case vide, ni sur du rouge ou du bleu.
+      if (biome === undefined || biome === "rouge" || biome === "bleu") {
         continue;
       }
 
@@ -281,12 +280,7 @@ export function calculerRoutes(
     maxL = Math.max(maxL, cellule.ligne);
   }
 
-  const limites = {
-    minC: minC - MARGE_RECHERCHE,
-    maxC: maxC + MARGE_RECHERCHE,
-    minL: minL - MARGE_RECHERCHE,
-    maxL: maxL + MARGE_RECHERCHE,
-  };
+  const limites = { minC, maxC, minL, maxL };
 
   const regionParCase = new Map<string, number>();
 
