@@ -21,6 +21,8 @@ interface ProprietesPanneau {
   dernierScore: ResultatScore | null;
   onExporter: () => void;
   onImporter: (fichier: File) => Promise<void>;
+  scoreRoutes: number;
+  nombreRoutes: number;
 
   onTournerHoraire: () => void;
   onTournerAntihoraire: () => void;
@@ -40,6 +42,8 @@ export default function PanneauTetrominos({
   dernierScore,
   onExporter,
   onImporter,
+  scoreRoutes,
+  nombreRoutes,
 }: ProprietesPanneau) {
   const tetrominoActuel = prochains[0];
   const tetrominosSuivants = prochains.slice(1, 4);
@@ -238,6 +242,21 @@ export default function PanneauTetrominos({
           }}
         >
           {scoreTotal} pts
+        </div>
+
+        <div
+          data-testid="score-routes"
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            fontSize: 12,
+            color: "#a9b8ae",
+            marginTop: -6,
+            marginBottom: 12,
+          }}
+        >
+          <span>Routes ({nombreRoutes})</span>
+          <strong>+{scoreRoutes}</strong>
         </div>
 
         <div

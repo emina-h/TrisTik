@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import RoutesAffichees from "./components/RoutesAffichees.tsx";
+import { calculerRoutesDepuisPieces } from "./routes/route.ts";
 
 import Grille from "./components/Grille.tsx";
 import PanneauTetrominos from "./components/PanneauTetrominos.tsx";
@@ -70,6 +72,14 @@ export default function App() {
       tetrominosPlaces,
     );
 
+  // Routes entre les régions noires : recalculées à chaque placement.
+  const { routes, scoreRoutes } = useMemo(
+    () => calculerRoutesDepuisPieces(tetrominosPlaces),
+    [tetrominosPlaces],
+  );
+
+  // Score affiché : points de placement + 1 point par case de route.
+  const scoreAffiche = scoreTotal + scoreRoutes;
   // Rotation horaire.
   const tournerHoraire = useCallback(() => {
     setRotation((ancienneRotation) => (
@@ -309,6 +319,8 @@ export default function App() {
               tetrominos={tetrominosPlaces}
             />
 
+            <RoutesAffichees routes={routes} />
+
             {/* Positions autorisées sur la grille */}
             <PlacementsValides
               tetromino={tetrominoSelectionne}
@@ -336,7 +348,9 @@ export default function App() {
           onExporter={exporterPartie}
           onImporter={importerPartie}
           partieTerminee={partieTerminee}
-          scoreTotal={scoreTotal}
+          scoreTotal={scoreAffiche}
+          scoreRoutes={scoreRoutes}
+          nombreRoutes={routes.length}
           dernierScore={dernierScore}
         />
       </div>
