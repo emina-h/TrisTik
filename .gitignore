@@ -13,6 +13,7 @@ node_modules/
 .npm-cache/
 dist/
 dist-ssr/
+coverage/
 *.local
 playwright-report/
 test-results/
