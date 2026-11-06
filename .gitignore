@@ -17,6 +17,7 @@ coverage/
 *.local
 playwright-report/
 test-results/
+.npm
 
 # Editor directories and files
 .vscode/
