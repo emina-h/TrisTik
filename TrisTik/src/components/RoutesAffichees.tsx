@@ -1,3 +1,4 @@
+
 import { useGrille } from "../context/useGrille.ts";
 import {
   positionXDuBordGaucheDeColonne,
@@ -9,12 +10,10 @@ interface ProprietesRoutesAffichees {
   routes: Route[];
 }
 
-const COULEUR_ROUTE = "#9c27b0";
+const COULEUR_CHAUSSEE = "#424242";
+const COULEUR_BORDURE = "#9e9e9e";
+const COULEUR_MARQUAGE = "#ffffff";
 
-/**
- * Cases traversées teintées en violet + trait pointillé avec flèche
- * entre les deux régions (comme sur le schéma).
- */
 export default function RoutesAffichees({
   routes,
 }: ProprietesRoutesAffichees) {
@@ -22,87 +21,85 @@ export default function RoutesAffichees({
   const taille = camera.tailleCaseEnPixels;
 
   const centreX = (colonne: number) =>
-    positionXDuBordGaucheDeColonne(camera, dimensionsZone, colonne) +
-    taille / 2;
+    positionXDuBordGaucheDeColonne(
+      camera,
+      dimensionsZone,
+      colonne,
+    ) + taille / 2;
+
   const centreY = (ligne: number) =>
-    positionYDuBordHautDeLigne(camera, dimensionsZone, ligne) +
-    taille / 2;
+    positionYDuBordHautDeLigne(
+      camera,
+      dimensionsZone,
+      ligne,
+    ) + taille / 2;
+
+  const largeurRoute = Math.max(5, taille * 0.55);
+  const largeurMarquage = Math.max(1, taille * 0.035);
 
   return (
-    <>
-      {routes.flatMap((route) =>
-        route.cases.map((c) => (
-          <div
-            key={`route-${route.de}-${route.vers}-${c.colonne},${c.ligne}`}
-            data-testid="route-case"
-            title="Route"
-            style={{
-              position: "absolute",
-              left: positionXDuBordGaucheDeColonne(
-                camera,
-                dimensionsZone,
-                c.colonne,
-              ),
-              top: positionYDuBordHautDeLigne(
-                camera,
-                dimensionsZone,
-                c.ligne,
-              ),
-              width: taille,
-              height: taille,
-              boxSizing: "border-box",
-              background: "rgba(156, 39, 176, 0.22)",
-              pointerEvents: "none",
-              zIndex: 3,
-            }}
-          />
-        )),
-      )}
+    <svg
+      aria-hidden="true"
+      style={{
+        position: "absolute",
+        left: 0,
+        top: 0,
+        width: "100%",
+        height: "100%",
+        overflow: "hidden",
+        pointerEvents: "none",
+        zIndex: 4,
+      }}
+    >
+      {routes.map((route) => {
+        const points = route.trace
+          .map(
+            (caseRoute) =>
+              `${centreX(caseRoute.colonne)},${centreY(caseRoute.ligne)}`,
+          )
+          .join(" ");
 
-      <svg
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          left: 0,
-          top: 0,
-          width: "100%",
-          height: "100%",
-          overflow: "hidden",
-          pointerEvents: "none",
-          zIndex: 4,
-        }}
-      >
-        <defs>
-          <marker
-            id="pointe-route"
-            viewBox="0 0 10 10"
-            refX="8"
-            refY="5"
-            markerWidth="5"
-            markerHeight="5"
-            orient="auto-start-reverse"
-          >
-            <path d="M 0 0 L 10 5 L 0 10 z" fill={COULEUR_ROUTE} />
-          </marker>
-        </defs>
+        const identifiant =
+          `route-${route.de}-${route.vers}`;
 
-        {routes.map((route) => (
-          <polyline
-            key={`trace-${route.de}-${route.vers}`}
-            data-testid="route-trace"
-            fill="none"
-            stroke={COULEUR_ROUTE}
-            strokeWidth={Math.max(2, taille / 16)}
-            strokeDasharray={`${taille / 6} ${taille / 8}`}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            markerEnd="url(#pointe-route)"
-            points={route.trace
-              .map((c) => `${centreX(c.colonne)},${centreY(c.ligne)}`)
-              .join(" ")}
-          />
-        ))}
-      </svg>
-    </>
+        return (
+          <g key={identifiant}>
+            {/* Bordure extérieure */}
+            <polyline
+              data-testid="route-bordure"
+              points={points}
+              fill="none"
+              stroke={COULEUR_BORDURE}
+              strokeWidth={largeurRoute + 4}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+
+            {/* Chaussée */}
+            <polyline
+              data-testid="route-trace"
+              points={points}
+              fill="none"
+              stroke={COULEUR_CHAUSSEE}
+              strokeWidth={largeurRoute}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+
+            {/* Marquage central */}
+            <polyline
+              data-testid="route-marquage"
+              points={points}
+              fill="none"
+              stroke={COULEUR_MARQUAGE}
+              strokeWidth={largeurMarquage}
+              strokeDasharray={`${taille * 0.18} ${taille * 0.16}`}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </g>
+        );
+      })}
+    </svg>
   );
 }
