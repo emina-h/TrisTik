@@ -3,16 +3,22 @@ import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
 test("exporte la partie en JSON avec le nom choisi", async ({ page }) => {
-  await page.goto("/");
-
-  page.once("dialog", async (dialogue) => {
-    expect(dialogue.type()).toBe("prompt");
-    await dialogue.accept("partie-test");
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "showSaveFilePicker", {
+      configurable: true,
+      value: undefined,
+    });
   });
+
+  await page.goto("/");
 
   const telechargementAttendu = page.waitForEvent("download");
 
   await page.getByRole("button", { name: "Exporter la partie" }).click();
+  await page
+    .getByRole("textbox", { name: "Nom du fichier" })
+    .fill("partie-test");
+  await page.getByRole("button", { name: "Enregistrer" }).click();
 
   const telechargement = await telechargementAttendu;
   expect(telechargement.suggestedFilename()).toBe("partie-test.json");
@@ -22,9 +28,7 @@ test("exporte la partie en JSON avec le nom choisi", async ({ page }) => {
     throw new Error("Le fichier de sauvegarde doit être téléchargé");
   }
 
-  const sauvegarde: unknown = JSON.parse(
-    await readFile(cheminFichier, "utf8"),
-  );
+  const sauvegarde: unknown = JSON.parse(await readFile(cheminFichier, "utf8"));
 
   expect(sauvegarde).toMatchObject({
     version: 1,
