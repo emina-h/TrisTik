@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "dateSauvegarde": "2026-11-06T19:47:06.356Z",
+  "prochains": [
+    {
+      "id": "a75967e3-7c48-42fa-a479-0f818e99ab30",
+      "type": "O",
+      "biomes": [
+        "vert",
+        "vert",
+        "vert",
+        "noir"
+      ]
+    },
+    {
+      "id": "520ea7f8-ceb9-4771-87cf-6961741328e7",
+      "type": "L",
+      "biomes": [
+        "vert",
+        "vert",
+        "vert",
+        "noir"
+      ]
+    },
+    {
+      "id": "d8f44016-dff5-47e8-a113-26bee5c70e03",
+      "type": "Z",
+      "biomes": [
+        "jaune",
+        "vert",
+        "jaune",
+        "vert"
+      ]
+    },
+    {
+      "id": "263870b4-0148-4fc6-a495-12a44e7d07d8",
+      "type": "I",
+      "biomes": [
+        "rouge",
+        "rouge",
+        "jaune",
+        "rouge"
+      ]
+    }
+  ],
+  "rotation": 0,
+  "tetrominosPlaces": [
+    {
+      "id": "8cce0586-efa6-4754-bd8f-5e10b0e8ad51",
+      "type": "S",
+      "biomes": [
+        "vert",
+        "vert",
+        "vert",
+        "vert"
+      ],
+      "origine": {
+        "numeroColonne": 0,
+        "numeroLigne": -4
+      },
+      "rotation": 0
+    },
+    {
+      "id": "53c06982-0ab5-4538-b74e-3abbff2d71d9",
+      "type": "I",
+      "biomes": [
+        "noir",
+        "noir",
+        "noir",
+        "noir"
+      ],
+      "origine": {
+        "numeroColonne": 1,
+        "numeroLigne": -3
+      },
+      "rotation": 0
+    },
+    {
+      "id": "e771baf8-a60d-48f4-b7fe-1e0cfd4a23d1",
+      "type": "S",
+      "biomes": [
+        "noir",
+        "jaune",
+        "rouge",
+        "vert"
+      ],
+      "origine": {
+        "numeroColonne": 3,
+        "numeroLigne": -4
+      },
+      "rotation": 2
+    },
+    {
+      "id": "567ceb06-8ee9-4a6a-bbfe-dec2a9cf6ba9",
+      "type": "J",
+      "biomes": [
+        "vert",
+        "bleu",
+        "rouge",
+        "rouge"
+      ],
+      "origine": {
+        "numeroColonne": 2,
+        "numeroLigne": -5
+      },
+      "rotation": 2
+    },
+    {
+      "id": "3d101ad6-85e5-449d-977d-bf662e1a31e1",
+      "type": "J",
+      "biomes": [
+        "rouge",
+        "jaune",
+        "rouge",
+        "jaune"
+      ],
+      "origine": {
+        "numeroColonne": -1,
+        "numeroLigne": -4
+      },
+      "rotation": 2
+    },
+    {
+      "id": "11c7024e-9ed5-46ed-b687-387a7c6114c8",
+      "type": "L",
+      "biomes": [
+        "vert",
+        "jaune",
+        "vert",
+        "noir"
+      ],
+      "origine": {
+        "numeroColonne": -2,
+        "numeroLigne": -4
+      },
+      "rotation": 0
+    },
+    {
+      "id": "b72e9c92-abae-4c45-932e-d9ac312ccee1",
+      "type": "L",
+      "biomes": [
+        "rouge",
+        "rouge",
+        "noir",
+        "noir"
+      ],
+      "origine": {
+        "numeroColonne": -2,
+        "numeroLigne": -1
+      },
+      "rotation": 2
+    },
+    {
+      "id": "80989fc3-56d1-4c27-9399-e2013744b1fd",
+      "type": "S",
+      "biomes": [
+        "noir",
+        "noir",
+        "noir",
+        "noir"
+      ],
+      "origine": {
+        "numeroColonne": -1,
+        "numeroLigne": -7
+      },
+      "rotation": 0
+    },
+    {
+      "id": "39fd4686-dcb1-4485-869c-5c4bfc3b8253",
+      "type": "J",
+      "biomes": [
+        "bleu",
+        "rouge",
+        "jaune",
+        "vert"
+      ],
+      "origine": {
+        "numeroColonne": -5,
+        "numeroLigne": -5
+      },
+      "rotation": 0
+    },
+    {
+      "id": "a99d1f75-2386-4855-b3a5-c43d0d20edfe",
+      "type": "J",
+      "biomes": [
+        "rouge",
+        "bleu",
+        "rouge",
+        "bleu"
+      ],
+      "origine": {
+        "numeroColonne": -6,
+        "numeroLigne": -4
+      },
+      "rotation": 2
+    }
+  ],
+  "scoreTotal": 18,
+  "dernierScore": {
+    "pointsPose": 1,
+    "aretesIdentiques": 2,
+    "nombreAretes": 2,
+    "bonusParfait": 0,
+    "total": 3
+  }
+}
