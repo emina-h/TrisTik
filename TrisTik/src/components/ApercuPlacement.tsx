@@ -1,4 +1,3 @@
-
 import { useGrille } from "../context/useGrille.ts";
 
 import {
@@ -6,20 +5,13 @@ import {
   positionYDuBordHautDeLigne,
 } from "../grid/geometrie.ts";
 
-import {
-  tournerFormeAncree,
-} from "../tetrominos/config.ts";
+import { tournerFormeAncree } from "../tetrominos/config.ts";
 
-import {
-  verifierPlacement,
-} from "../tetrominos/placement.ts";
+import { verifierPlacement } from "../tetrominos/placement.ts";
 
 import { BIOMES } from "../biomes/config.ts";
 
-import type {
-  Tetromino,
-  TetrominoPlace,
-} from "../tetrominos/types.ts";
+import type { Tetromino, TetrominoPlace } from "../tetrominos/types.ts";
 
 interface ProprietesApercuPlacement {
   tetromino: Tetromino | null;
@@ -32,20 +24,13 @@ export default function ApercuPlacement({
   rotation,
   tetrominosPlaces,
 }: ProprietesApercuPlacement) {
-  const {
-    camera,
-    dimensionsZone,
-    caseSurvolee,
-  } = useGrille();
+  const { camera, dimensionsZone, caseSurvolee } = useGrille();
 
   if (!tetromino || !caseSurvolee) {
     return null;
   }
 
-  const cellules = tournerFormeAncree(
-    tetromino.type,
-    rotation,
-  );
+  const cellules = tournerFormeAncree(tetromino.type, rotation);
 
   const valide = verifierPlacement(
     tetromino,
@@ -59,14 +44,11 @@ export default function ApercuPlacement({
   return (
     <>
       {cellules.map((cellule, index) => {
-        const colonne =
-          caseSurvolee.numeroColonne + cellule.colonne;
+        const colonne = caseSurvolee.numeroColonne + cellule.colonne;
 
-        const ligne =
-          caseSurvolee.numeroLigne + cellule.ligne;
+        const ligne = caseSurvolee.numeroLigne + cellule.ligne;
 
-        const biome =
-          tetromino.biomes[index] ?? "bleu";
+        const biome = tetromino.biomes[index] ?? "bleu";
 
         return (
           <div
@@ -83,11 +65,7 @@ export default function ApercuPlacement({
                 colonne,
               ),
 
-              top: positionYDuBordHautDeLigne(
-                camera,
-                dimensionsZone,
-                ligne,
-              ),
+              top: positionYDuBordHautDeLigne(camera, dimensionsZone, ligne),
 
               width: taille,
               height: taille,
@@ -98,7 +76,7 @@ export default function ApercuPlacement({
 
               opacity: 0.5,
 
-              border: `2px solid "#17211d"`,
+              border: `2px solid`,
 
               borderRadius: 4,
 
