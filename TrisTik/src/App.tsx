@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import RoutesAffichees from "./components/RoutesAffichees.tsx";
 import { calculerRoutesDepuisPieces } from "./routes/route.ts";
 
@@ -10,58 +10,45 @@ import PlacementsValides from "./components/PlacementsValides.tsx";
 
 import type { CaseDeGrille } from "./grid/types.tsx";
 
-import {
-  calculerScorePlacement,
-} from "./tetrominos/score.ts";
+import { calculerScorePlacement } from "./tetrominos/score.ts";
 
-import type {
-  ResultatScore,
-} from "./tetrominos/score.ts";
+import type { ResultatScore } from "./tetrominos/score.ts";
 
-import {
-  stylePage,
-  styleTitre,
-  styleTexteAide,
-} from "./grid/styles.ts";
+import { stylePage, styleTitre, styleTexteAide } from "./grid/styles.ts";
 
-import {
-  creerFileTetrominos,
-  creerTetromino,
-} from "./tetrominos/config.ts";
+import { creerFileTetrominos, creerTetromino } from "./tetrominos/config.ts";
 
-import type {
-  TetrominoPlace,
-} from "./tetrominos/types.ts";
+import type { TetrominoPlace } from "./tetrominos/types.ts";
 
 import {
   verifierPlacement,
   existeUnPlacementPossible,
 } from "./tetrominos/placement.ts";
 
-import {
-  creerSauvegarde,
-  verifierSauvegarde,
-} from "./sauvegarde.ts";
+import { creerSauvegarde, verifierSauvegarde } from "./sauvegarde.ts";
+
+type MessageReponse =
+  | { type: "telechargement"; url: string }
+  | { type: "contenu"; contenu: string };
 
 export default function App() {
   // File des tétrominos : actuel + trois suivants.
-  const [prochains, setProchains] = useState(
-    () => creerFileTetrominos(4),
-  );
+  const [prochains, setProchains] = useState(() => creerFileTetrominos(4));
+  const prochainsInitiauxRef = useRef(prochains);
+  const travailleurSauvegardeRef = useRef<Worker | null>(null);
 
   // Rotation du tétromino actuel.
   const [rotation, setRotation] = useState(0);
 
   // Tétrominos déjà placés sur la grille.
-  const [tetrominosPlaces, setTetrominosPlaces] =
-    useState<TetrominoPlace[]>([]);
+  const [tetrominosPlaces, setTetrominosPlaces] = useState<TetrominoPlace[]>(
+    [],
+  );
 
   const [scoreTotal, setScoreTotal] = useState(0);
 
-  const [dernierScore, setDernierScore] =
-    useState<ResultatScore | null>(null);
-
-  const [dialogueExportOuvert, setDialogueExportOuvert] =
+  const [dernierScore, setDernierScore] = useState<ResultatScore | null>(null);
+  const [dialogueRepliExportOuvert, setDialogueRepliExportOuvert] =
     useState(false);
   const [nomFichierExport, setNomFichierExport] =
     useState("sauvegarde-tristik");
@@ -72,10 +59,7 @@ export default function App() {
   // Vérification de la fin de partie.
   const partieTerminee =
     tetrominoSelectionne !== null &&
-    !existeUnPlacementPossible(
-      tetrominoSelectionne,
-      tetrominosPlaces,
-    );
+    !existeUnPlacementPossible(tetrominoSelectionne, tetrominosPlaces);
 
   // Routes entre les régions noires : recalculées à chaque placement.
   const { routes, scoreRoutes } = useMemo(
@@ -87,38 +71,21 @@ export default function App() {
   const scoreAffiche = scoreTotal + scoreRoutes;
   // Rotation horaire.
   const tournerHoraire = useCallback(() => {
-    setRotation((ancienneRotation) => (
-      (ancienneRotation + 1) % 4
-    ));
+    setRotation((ancienneRotation) => (ancienneRotation + 1) % 4);
   }, []);
 
   // Rotation antihoraire.
   const tournerAntihoraire = useCallback(() => {
-    setRotation((ancienneRotation) => (
-      (ancienneRotation + 3) % 4
-    ));
+    setRotation((ancienneRotation) => (ancienneRotation + 3) % 4);
   }, []);
 
   /**
    * Export de la partie actuelle dans un fichier JSON.
    */
-  const creerContenuSauvegarde = () => {
-    const sauvegarde = creerSauvegarde(
-      prochains,
-      rotation,
-      tetrominosPlaces,
-      scoreTotal,
-      dernierScore,
-    );
-
-    return JSON.stringify(sauvegarde, null, 2);
-  };
-
-  const telechargerSauvegarde = (nomFichier: string) => {
-    const fichier = new Blob([creerContenuSauvegarde()], {
-      type: "application/json",
-    });
-    const url = URL.createObjectURL(fichier);
+  const telechargerSauvegarde = (
+    url: string,
+    nomFichier = "sauvegarde-tristik",
+  ) => {
     const lien = document.createElement("a");
 
     lien.href = url;
@@ -126,12 +93,61 @@ export default function App() {
     document.body.appendChild(lien);
     lien.click();
     document.body.removeChild(lien);
-    URL.revokeObjectURL(url);
   };
 
-  const exporterPartie = async () => {
-    const contenu = creerContenuSauvegarde();
+  useEffect(() => {
+    const travailleur = new Worker(
+      new URL("./sauvegarde.worker.ts", import.meta.url),
+      { type: "module" },
+    );
+    travailleurSauvegardeRef.current = travailleur;
+    travailleur.postMessage({
+      type: "initialiser",
+      sauvegarde: creerSauvegarde(prochainsInitiauxRef.current, 0, [], 0, null),
+    });
+    travailleur.onerror = () => {
+      travailleurSauvegardeRef.current = null;
+      travailleur.terminate();
+      window.alert("Impossible de préparer l'export de la sauvegarde.");
+    };
 
+    return () => {
+      travailleur.terminate();
+      travailleurSauvegardeRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    travailleurSauvegardeRef.current?.postMessage({
+      type: "rotation",
+      rotation,
+    });
+  }, [rotation]);
+
+  const demarrerTelechargement = (nomFichier: string) => {
+    const travailleur = travailleurSauvegardeRef.current;
+
+    if (!travailleur) {
+      window.alert("Impossible de préparer l'export de la sauvegarde.");
+      return;
+    }
+
+    travailleur.onmessage = (evenement: MessageEvent<MessageReponse>) => {
+      if (evenement.data.type !== "telechargement") {
+        return;
+      }
+
+      telechargerSauvegarde(evenement.data.url, nomFichier);
+      travailleur.onmessage = null;
+    };
+    travailleur.postMessage({ type: "exporter" });
+  };
+
+  const exporterPartie = () => {
+    demarrerTelechargement("sauvegarde-tristik");
+  };
+
+  const exporterSous = async () => {
     const fenetreAvecSelecteur = window as Window & {
       showSaveFilePicker?: (options: {
         suggestedName: string;
@@ -141,44 +157,69 @@ export default function App() {
         }[];
       }) => Promise<{
         createWritable: () => Promise<{
-          write: (data: string) => Promise<void>;
+          write: (contenu: string) => Promise<void>;
           close: () => Promise<void>;
         }>;
       }>;
     };
 
-    if (fenetreAvecSelecteur.showSaveFilePicker) {
-      try {
-        const fichier = await fenetreAvecSelecteur.showSaveFilePicker({
-          suggestedName: "sauvegarde-tristik.json",
-          types: [{
-            description: "Sauvegarde TrisTik",
-            accept: { "application/json": [".json"] },
-          }],
-        });
-        const flux = await fichier.createWritable();
-
-        await flux.write(contenu);
-        await flux.close();
-      } catch (erreur) {
-        if (
-          erreur instanceof DOMException &&
-          erreur.name === "AbortError"
-        ) {
-          return;
-        }
-
-        window.alert("Impossible d'enregistrer la sauvegarde.");
-      }
-
+    if (!fenetreAvecSelecteur.showSaveFilePicker) {
+      setNomFichierExport("sauvegarde-tristik");
+      setDialogueRepliExportOuvert(true);
       return;
     }
 
-    setNomFichierExport("sauvegarde-tristik");
-    setDialogueExportOuvert(true);
+    let fichier: Awaited<
+      ReturnType<NonNullable<typeof fenetreAvecSelecteur.showSaveFilePicker>>
+    >;
+
+    try {
+      fichier = await fenetreAvecSelecteur.showSaveFilePicker({
+        suggestedName: "sauvegarde-tristik.json",
+        types: [
+          {
+            description: "Sauvegarde TrisTik",
+            accept: { "application/json": [".json"] },
+          },
+        ],
+      });
+    } catch (erreur) {
+      if (erreur instanceof DOMException && erreur.name === "AbortError") {
+        return;
+      }
+
+      window.alert("Impossible de choisir un fichier de sauvegarde.");
+      return;
+    }
+
+    const travailleur = travailleurSauvegardeRef.current;
+
+    if (!travailleur) {
+      window.alert("Impossible de préparer l'export de la sauvegarde.");
+      return;
+    }
+
+    travailleur.onmessage = async (evenement: MessageEvent<MessageReponse>) => {
+      if (evenement.data.type !== "contenu") {
+        return;
+      }
+
+      travailleur.onmessage = null;
+
+      try {
+        const flux = await fichier.createWritable();
+        await flux.write(evenement.data.contenu);
+        await flux.close();
+      } catch {
+        window.alert("Impossible d'enregistrer la sauvegarde.");
+      }
+    };
+    travailleur.postMessage({ type: "exporterContenu" });
   };
 
-  const confirmerExport = (evenement: React.FormEvent<HTMLFormElement>) => {
+  const confirmerExportDeRepli = (
+    evenement: React.FormEvent<HTMLFormElement>,
+  ) => {
     evenement.preventDefault();
     const nomFichier = nomFichierExport.trim();
 
@@ -186,8 +227,8 @@ export default function App() {
       return;
     }
 
-    telechargerSauvegarde(nomFichier);
-    setDialogueExportOuvert(false);
+    setDialogueRepliExportOuvert(false);
+    demarrerTelechargement(nomFichier);
   };
 
   /**
@@ -211,28 +252,24 @@ export default function App() {
       setTetrominosPlaces(donnees.tetrominosPlaces);
       setScoreTotal(donnees.scoreTotal);
       setDernierScore(donnees.dernierScore);
+      travailleurSauvegardeRef.current?.postMessage({
+        type: "remplacer",
+        sauvegarde: donnees,
+      });
     } catch {
-      window.alert(
-        "Impossible de lire ce fichier JSON.",
-      );
+      window.alert("Impossible de lire ce fichier JSON.");
     }
   };
 
   // Gestion des raccourcis clavier.
   useEffect(() => {
-    function gererToucheClavier(
-      evenement: KeyboardEvent,
-    ) {
+    function gererToucheClavier(evenement: KeyboardEvent) {
       const cible = evenement.target;
 
       if (
         cible instanceof HTMLElement &&
-        (
-          cible.isContentEditable ||
-          ["INPUT", "TEXTAREA", "SELECT"].includes(
-            cible.tagName,
-          )
-        )
+        (cible.isContentEditable ||
+          ["INPUT", "TEXTAREA", "SELECT"].includes(cible.tagName))
       ) {
         return;
       }
@@ -248,21 +285,12 @@ export default function App() {
       }
     }
 
-    window.addEventListener(
-      "keydown",
-      gererToucheClavier,
-    );
+    window.addEventListener("keydown", gererToucheClavier);
 
     return () => {
-      window.removeEventListener(
-        "keydown",
-        gererToucheClavier,
-      );
+      window.removeEventListener("keydown", gererToucheClavier);
     };
-  }, [
-    tournerHoraire,
-    tournerAntihoraire,
-  ]);
+  }, [tournerHoraire, tournerAntihoraire]);
 
   /**
    * Place le tétromino sur la grille.
@@ -293,9 +321,7 @@ export default function App() {
     );
 
     // Mise à jour du score total et du dernier placement.
-    setScoreTotal(
-      (ancienScore) => ancienScore + resultatScore.total,
-    );
+    setScoreTotal((ancienScore) => ancienScore + resultatScore.total);
     setDernierScore(resultatScore);
 
     const nouveauTetrominoPlace: TetrominoPlace = {
@@ -306,16 +332,18 @@ export default function App() {
       rotation,
     };
 
-    setTetrominosPlaces((places) => [
-      ...places,
-      nouveauTetrominoPlace,
-    ]);
+    const prochainsMisAJour = [...prochains.slice(1), creerTetromino()];
+    setTetrominosPlaces((places) => [...places, nouveauTetrominoPlace]);
 
     // Le bloc suivant devient automatiquement actif.
-    setProchains((fileActuelle) => [
-      ...fileActuelle.slice(1),
-      creerTetromino(),
-    ]);
+    setProchains(prochainsMisAJour);
+    travailleurSauvegardeRef.current?.postMessage({
+      type: "placement",
+      tetrominoPlace: nouveauTetrominoPlace,
+      prochains: prochainsMisAJour,
+      scoreTotal: scoreTotal + resultatScore.total,
+      dernierScore: resultatScore,
+    });
 
     setRotation(0);
   };
@@ -324,18 +352,21 @@ export default function App() {
    * Réinitialisation complète de la partie.
    */
   const reinitialiser = () => {
+    const nouvelleFile = creerFileTetrominos(4);
     setTetrominosPlaces([]);
-    setProchains(creerFileTetrominos(4));
+    setProchains(nouvelleFile);
     setRotation(0);
     setScoreTotal(0);
     setDernierScore(null);
+    travailleurSauvegardeRef.current?.postMessage({
+      type: "remplacer",
+      sauvegarde: creerSauvegarde(nouvelleFile, 0, [], 0, null),
+    });
   };
 
   return (
     <div style={stylePage}>
-      <h1 style={styleTitre}>
-        TrisTik
-      </h1>
+      <h1 style={styleTitre}>TrisTik</h1>
 
       <div
         style={{
@@ -359,13 +390,9 @@ export default function App() {
             height: "100%",
           }}
         >
-          <Grille
-            onPlacerTetromino={placerTetromino}
-          >
+          <Grille onPlacerTetromino={placerTetromino}>
             {/* Tétrominos déjà placés */}
-            <TetrominosPlaces
-              tetrominos={tetrominosPlaces}
-            />
+            <TetrominosPlaces tetrominos={tetrominosPlaces} />
 
             <RoutesAffichees routes={routes} />
 
@@ -394,6 +421,7 @@ export default function App() {
           onTournerAntihoraire={tournerAntihoraire}
           onReinitialiser={reinitialiser}
           onExporter={exporterPartie}
+          onExporterSous={exporterSous}
           onImporter={importerPartie}
           partieTerminee={partieTerminee}
           scoreTotal={scoreAffiche}
@@ -404,12 +432,11 @@ export default function App() {
       </div>
 
       <p style={styleTexteAide}>
-        Flèches : se déplacer - Shift + ↑ / ↓ : zoomer / dézoomer
-        - Glisser : déplacer - R : horaire - Maj + R : antihoraire
-        - Clic : placer
+        Flèches : se déplacer - Shift + ↑ / ↓ : zoomer / dézoomer - Glisser :
+        déplacer - R : horaire - Maj + R : antihoraire - Clic : placer
       </p>
 
-      {dialogueExportOuvert && (
+      {dialogueRepliExportOuvert && (
         <div
           style={{
             position: "fixed",
@@ -424,11 +451,11 @@ export default function App() {
           <form
             role="dialog"
             aria-modal="true"
-            aria-labelledby="titre-export"
-            onSubmit={confirmerExport}
+            aria-labelledby="titre-export-repli"
+            onSubmit={confirmerExportDeRepli}
             onKeyDown={(evenement) => {
               if (evenement.key === "Escape") {
-                setDialogueExportOuvert(false);
+                setDialogueRepliExportOuvert(false);
               }
             }}
             style={{
@@ -444,13 +471,13 @@ export default function App() {
               boxShadow: "0 12px 40px rgba(0, 0, 0, 0.45)",
             }}
           >
-            <h2 id="titre-export" style={{ margin: 0, fontSize: 18 }}>
+            <h2 id="titre-export-repli" style={{ margin: 0, fontSize: 18 }}>
               Enregistrer la partie
             </h2>
 
-            <label htmlFor="nom-export">Nom du fichier</label>
+            <label htmlFor="nom-export-repli">Nom du fichier</label>
             <input
-              id="nom-export"
+              id="nom-export-repli"
               type="text"
               value={nomFichierExport}
               onChange={(evenement) => {
@@ -461,14 +488,15 @@ export default function App() {
             />
 
             <p style={{ margin: 0, fontSize: 13, color: "#a9b8ae" }}>
-              Enregistrera le fichier selon les préférences de
-              téléchargement du navigateur.
+              Le fichier sera téléchargé selon les préférences du navigateur.
             </p>
 
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
+            <div
+              style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}
+            >
               <button
                 type="button"
-                onClick={() => setDialogueExportOuvert(false)}
+                onClick={() => setDialogueRepliExportOuvert(false)}
               >
                 Annuler
               </button>

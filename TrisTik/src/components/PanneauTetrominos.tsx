@@ -1,17 +1,12 @@
-
 import ApercuTetromino from "./ApercuTetrominos.tsx";
 
-import {
-  NOMS_TETROMINOS,
-} from "../tetrominos/config.ts";
+import { NOMS_TETROMINOS } from "../tetrominos/config.ts";
 
-import type {
-  Tetromino,
-} from "../tetrominos/types.ts";
+import type { Tetromino } from "../tetrominos/types.ts";
 
 import type { ResultatScore } from "../tetrominos/score.ts";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 interface ProprietesPanneau {
   prochains: Tetromino[];
@@ -20,6 +15,7 @@ interface ProprietesPanneau {
   scoreTotal: number;
   dernierScore: ResultatScore | null;
   onExporter: () => void;
+  onExporterSous: () => void;
   onImporter: (fichier: File) => Promise<void>;
   scoreRoutes: number;
   nombreRoutes: number;
@@ -41,6 +37,7 @@ export default function PanneauTetrominos({
   scoreTotal,
   dernierScore,
   onExporter,
+  onExporterSous,
   onImporter,
   scoreRoutes,
   nombreRoutes,
@@ -48,6 +45,7 @@ export default function PanneauTetrominos({
   const tetrominoActuel = prochains[0];
   const tetrominosSuivants = prochains.slice(1, 4);
   const fichierRef = useRef<HTMLInputElement>(null);
+  const [survolZoneImport, setSurvolZoneImport] = useState(false);
 
   return (
     <aside
@@ -68,9 +66,7 @@ export default function PanneauTetrominos({
       }}
     >
       <div>
-        <h2 style={{ margin: "0 0 6px", fontSize: 18 }}>
-          Tétrominos
-        </h2>
+        <h2 style={{ margin: "0 0 6px", fontSize: 18 }}>Tétrominos</h2>
 
         <p style={{ margin: 0, fontSize: 13, color: "#a9b8ae" }}>
           Place les blocs dans l'ordre.
@@ -83,8 +79,8 @@ export default function PanneauTetrominos({
             color: "#a9b8ae",
           }}
         >
-          Les contours verts indiquent les placements
-          valides. Ils changent après chaque rotation.
+          Les contours verts indiquent les placements valides. Ils changent
+          après chaque rotation.
         </p>
       </div>
 
@@ -107,8 +103,8 @@ export default function PanneauTetrominos({
               fontSize: 13,
             }}
           >
-            Aucun placement valide n'est disponible,
-            même après rotation du tétromino.
+            Aucun placement valide n'est disponible, même après rotation du
+            tétromino.
           </p>
         </div>
       )}
@@ -229,9 +225,7 @@ export default function PanneauTetrominos({
           borderRadius: 8,
         }}
       >
-        <h3 style={{ margin: "0 0 8px", fontSize: 15 }}>
-          Score de la partie
-        </h3>
+        <h3 style={{ margin: "0 0 8px", fontSize: 15 }}>Score de la partie</h3>
 
         <div
           style={{
@@ -267,9 +261,7 @@ export default function PanneauTetrominos({
             color: "#a9b8ae",
           }}
         >
-          <p style={{ margin: "4px 0" }}>
-            Dernière pièce posée
-          </p>
+          <p style={{ margin: "4px 0" }}>Dernière pièce posée</p>
 
           {dernierScore ? (
             <>
@@ -304,13 +296,12 @@ export default function PanneauTetrominos({
               </div>
 
               <p style={{ margin: "8px 0 0", fontSize: 11 }}>
-                {dernierScore.aretesIdentiques} / {dernierScore.nombreAretes} arêtes correspondantes
+                {dernierScore.aretesIdentiques} / {dernierScore.nombreAretes}{" "}
+                arêtes correspondantes
               </p>
             </>
           ) : (
-            <p style={{ margin: 0 }}>
-              Aucun tétromino posé.
-            </p>
+            <p style={{ margin: 0 }}>Aucun tétromino posé.</p>
           )}
         </div>
       </div>
@@ -383,13 +374,24 @@ export default function PanneauTetrominos({
 
         <button
           type="button"
+          onClick={onExporterSous}
+          style={{
+            padding: "10px 12px",
+            cursor: "pointer",
+          }}
+        >
+          Exporter sous...
+        </button>
+
+        <button
+          type="button"
           onClick={() => fichierRef.current?.click()}
           style={{
             padding: "10px 12px",
             cursor: "pointer",
           }}
         >
-          Importer une partie
+          Choisir un fichier
         </button>
 
         <input
@@ -408,6 +410,37 @@ export default function PanneauTetrominos({
             evenement.target.value = "";
           }}
         />
+
+        <div
+          role="region"
+          aria-label="Zone de dépôt pour importer une partie"
+          onDragOver={(evenement) => {
+            evenement.preventDefault();
+            evenement.dataTransfer.dropEffect = "copy";
+            setSurvolZoneImport(true);
+          }}
+          onDragLeave={() => setSurvolZoneImport(false)}
+          onDrop={(evenement) => {
+            evenement.preventDefault();
+            setSurvolZoneImport(false);
+            const fichier = evenement.dataTransfer.files[0];
+
+            if (fichier) {
+              void onImporter(fichier);
+            }
+          }}
+          style={{
+            padding: 12,
+            textAlign: "center",
+            color: "#a9b8ae",
+            background: survolZoneImport ? "#2d493f" : "#192b25",
+            border: `1px dashed ${survolZoneImport ? "#b4e6c7" : "#6c887a"}`,
+            borderRadius: 6,
+            fontSize: 13,
+          }}
+        >
+          Déposer un fichier JSON ici
+        </div>
       </div>
 
       <button
